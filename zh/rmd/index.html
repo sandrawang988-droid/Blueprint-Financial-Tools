@@ -20,21 +20,26 @@
     #bp-rmd-tool label{display:grid;gap:9px;margin:0 0 15px;color:#3f4d45;font-size:17px;font-weight:900;line-height:1.25}
     #bp-rmd-tool input,#bp-rmd-tool select{width:100%;height:58px;border:1px solid #c9d4ce;background:#fbfcfb;color:#14231b;padding:0 15px;font-size:21px;font-weight:800;line-height:1.1}
     #bp-rmd-tool select{appearance:auto}
+    #bp-rmd-tool .bp-unit{display:grid;grid-template-columns:1fr 46px;border:1px solid #c9d4ce;background:#fbfcfb}
+    #bp-rmd-tool .bp-unit input{border:0;background:transparent}
+    #bp-rmd-tool .bp-unit span{display:grid;place-items:center;border-left:1px solid #d7dfda;color:#65726b;font-weight:900}
     #bp-rmd-tool .bp-check{display:flex;align-items:flex-start;gap:10px;margin:0 0 15px;color:#3f4d45;font-size:15px;font-weight:900;line-height:1.35}
     #bp-rmd-tool .bp-check input{width:22px;height:22px;min-width:22px;margin:1px 0 0}
-    #bp-rmd-tool .bp-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-    #bp-rmd-tool .bp-result{min-height:138px;padding:20px;background:#176b4f;color:#fff}
-    #bp-rmd-tool .bp-result:nth-child(2){background:#13838d}
-    #bp-rmd-tool .bp-result span,#bp-rmd-tool .bp-card span{display:block;font-size:16px;font-weight:900;line-height:1.25}
-    #bp-rmd-tool .bp-result strong{display:block;margin-top:12px;font-size:clamp(32px,6vw,52px);line-height:1.02;overflow-wrap:anywhere}
+    #bp-rmd-tool .bp-result-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+    #bp-rmd-tool .bp-result-main{min-height:118px;padding:20px;background:#fff1f0;border-left:5px solid #b42318;color:#8f1d14}
+    #bp-rmd-tool .bp-result-main.is-info{background:#f6f8f5;border-left-color:#176b4f;color:#14231b}
+    #bp-rmd-tool .bp-result-main span{display:block;font-size:16px;font-weight:900;line-height:1.25}
+    #bp-rmd-tool .bp-result-main strong{display:block;margin-top:12px;font-size:clamp(28px,5vw,46px);line-height:1.02;overflow-wrap:anywhere}
     #bp-rmd-tool .bp-status{margin:0 0 14px;padding:18px;border-left:5px solid #b7791f;background:#fff8eb;color:#5f4118;font-size:18px;font-weight:900;line-height:1.55}
-    #bp-rmd-tool .bp-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-    #bp-rmd-tool .bp-card{min-height:100px;padding:16px;background:#f6f8f5;border-left:5px solid #244f9e}
-    #bp-rmd-tool .bp-card:nth-child(2){border-left-color:#b7791f}
-    #bp-rmd-tool .bp-card strong{display:block;margin-top:10px;font-size:clamp(25px,5vw,36px);line-height:1.05;overflow-wrap:anywhere}
     #bp-rmd-tool .bp-table{width:100%;border-collapse:collapse;margin-top:10px;color:#40554b;font-size:15px;font-weight:900}
     #bp-rmd-tool .bp-table th,#bp-rmd-tool .bp-table td{padding:10px;border-bottom:1px solid #d9e1dc;text-align:left}
     #bp-rmd-tool .bp-table th{color:#14231b;background:#f6f8f5}
+    #bp-rmd-tool .bp-table-wrap{margin-top:16px;max-height:420px;overflow:auto;border:1px solid #d9e1dc;background:#fff}
+    #bp-rmd-tool .bp-table-wrap .bp-table{margin-top:0}
+    #bp-rmd-tool .bp-table-wrap th{position:sticky;top:0;z-index:1}
+    #bp-rmd-tool .bp-table-wrap td,#bp-rmd-tool .bp-table-wrap th{text-align:right;white-space:nowrap}
+    #bp-rmd-tool .bp-table-wrap td:first-child,#bp-rmd-tool .bp-table-wrap th:first-child{text-align:left}
+    #bp-rmd-tool .bp-rmd-value{color:#b42318;font-weight:900}
     #bp-rmd-tool .bp-cta{margin:18px 0 0;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc}
     #bp-rmd-tool .bp-cta p{margin:0 0 14px;color:#40554b;font-size:17px;font-weight:900;line-height:1.5}
     #bp-rmd-tool .bp-contact{color:#176b4f;font-size:15px;font-weight:900}
@@ -43,13 +48,14 @@
     #bp-rmd-tool .bp-back{margin:0 0 18px;min-height:42px;border:1px solid #176b4f;background:#fff;color:#176b4f;padding:0 14px;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
     #bp-rmd-tool .bp-disclaimer{margin:12px 0 0;color:#65726b;font-size:12px;line-height:1.45}
     @media(max-width:900px){#bp-rmd-tool .bp-grid{grid-template-columns:1fr}}
-    @media(max-width:560px){#bp-rmd-tool{max-width:94%;padding:24px 0}#bp-rmd-tool .bp-panel{padding:20px}#bp-rmd-tool .bp-results,#bp-rmd-tool .bp-cards{grid-template-columns:1fr}#bp-rmd-tool .bp-result{min-height:124px}#bp-rmd-tool label{font-size:17px}#bp-rmd-tool input,#bp-rmd-tool select{height:60px;font-size:22px}#bp-rmd-tool .bp-action,#bp-rmd-tool .bp-back{width:100%;min-height:58px;font-size:18px}#bp-rmd-tool .bp-table{font-size:13px}}
+    @media(max-width:700px){#bp-rmd-tool .bp-result-grid{grid-template-columns:1fr}}
+    @media(max-width:560px){#bp-rmd-tool{max-width:94%;padding:24px 0}#bp-rmd-tool .bp-panel{padding:20px}#bp-rmd-tool label{font-size:17px}#bp-rmd-tool input,#bp-rmd-tool select{height:60px;font-size:22px}#bp-rmd-tool .bp-action,#bp-rmd-tool .bp-back{width:100%;min-height:58px;font-size:18px}#bp-rmd-tool .bp-table{font-size:13px}}
   </style>
 
   <a class="bp-back" href="../">返回计算器首页</a>
   <p class="bp-kicker">Freedom by Blueprint Planning Tool</p>
   <h1>RMD 最低提领额计算器</h1>
-  <p class="bp-lede">输入年底年龄和前一年年底账户余额，根据 IRS Uniform Lifetime Table 估算年度最低提领额。</p>
+  <p class="bp-lede">输入出生年份和前一年年底账户余额，根据 IRS Uniform Lifetime Table 估算年度最低提领额。</p>
 
   <div class="bp-grid">
     <form class="bp-panel" id="bpRmdForm">
@@ -58,14 +64,14 @@
         <button class="bp-reset" type="reset" title="重置计算器" aria-label="重置计算器">&#8634;</button>
       </div>
 
-      <label>年底年龄<input id="bpAgeInput" type="number" min="1" max="120" value="73"></label>
+      <label>出生年份<input id="bpBirthYear" type="number" min="1900" max="2100" value="1953"></label>
       <label>前一年 12 月 31 日账户余额<input id="bpBalance" type="text" inputmode="numeric" value="$500,000"></label>
+      <label>RMD 表格假设年回报率<span class="bp-unit"><input id="bpAnnualReturn" type="number" min="0" max="20" step="0.1" value="5"><span>%</span></span></label>
       <label>账户类型<select id="bpAccountType">
         <option value="tax-deferred">Traditional IRA、SEP/SIMPLE IRA、401(k)、403(b) 或 457(b)</option>
         <option value="roth-owner">账户主人在世期间的 Roth IRA 或指定 Roth 账户</option>
       </select></label>
       <label class="bp-check"><input id="bpYoungerSpouse" type="checkbox">配偶是唯一受益人，并且比我年轻超过 10 岁</label>
-      <label id="bpManualWrap">自定义 IRS denominator<input id="bpManualFactor" type="number" min="1" max="120" step="0.1" placeholder="可选"></label>
     </form>
 
     <section class="bp-panel">
@@ -74,34 +80,39 @@
         <span class="bp-note" id="bpSummary">即时估算</span>
       </div>
 
-      <div class="bp-results">
-        <article class="bp-result"><span>预计 RMD 金额</span><strong id="bpRmdAmount">--</strong></article>
-        <article class="bp-result"><span>提领比例</span><strong id="bpRate">--</strong></article>
+      <div class="bp-result-grid">
+        <article class="bp-result-main is-info"><span>第一年 RMD 年份</span><strong id="bpFirstRmdYear">--</strong></article>
+        <article class="bp-result-main is-info"><span>当年年龄</span><strong id="bpFirstRmdAge">--</strong></article>
+        <article class="bp-result-main"><span>第一年 RMD 金额</span><strong id="bpRmdAmount">--</strong></article>
       </div>
 
       <p class="bp-status" id="bpStatus">请输入资料查看测算结果。</p>
-
-      <div class="bp-cards">
-        <article class="bp-card"><span>年底年龄</span><strong id="bpAge">--</strong></article>
-        <article class="bp-card"><span>使用的 denominator</span><strong id="bpFactor">--</strong></article>
-      </div>
 
       <h3>规划摘要</h3>
       <table class="bp-table" aria-label="RMD 规划摘要">
         <tbody>
           <tr><th>前一年年底余额</th><td id="bpBalanceOut">$0</td></tr>
-          <tr><th>计算方式</th><td id="bpCalcOut">--</td></tr>
-          <tr><th>使用表格</th><td id="bpTableOut">IRS Uniform Lifetime Table</td></tr>
+          <tr><th>表格第一年</th><td id="bpStartYearOut">--</td></tr>
           <tr><th>RMD 提醒</th><td id="bpNoteOut">--</td></tr>
         </tbody>
       </table>
+
+      <h3>RMD 提领表，到 100 岁</h3>
+      <div class="bp-table-wrap">
+        <table class="bp-table" aria-label="RMD 提领表，到 100 岁">
+          <thead>
+            <tr><th>年份</th><th>年龄</th><th>年初余额</th><th>Denominator</th><th>RMD %</th><th>RMD 金额</th><th>年底余额</th></tr>
+          </thead>
+          <tbody id="bpRmdRows"></tbody>
+        </table>
+      </div>
 
       <div class="bp-cta">
         <p>RMD 可能影响税务、Medicare 保费、慈善捐赠和退休现金流。如需个性化 CFP 规划分析，请预约咨询。</p>
         <p class="bp-contact">联系方式：info@sandrawangbiz.com ｜ 832-819-5527 ｜ <a href="https://www.freedombyblueprint.com" target="_blank" rel="noopener">www.freedombyblueprint.com</a></p>
         <a class="bp-action" href="mailto:info@sandrawangbiz.com?subject=预约 RMD 规划咨询">预约免费咨询</a>
       </div>
-      <p class="bp-disclaimer">本工具仅用于教育性估算，不构成税务、法律、投资或退休规划建议。常见情形使用 IRS Publication 590-B Table III。如果配偶是唯一受益人且比您年轻超过 10 岁，请用 IRS Table II 确认 denominator，或在本工具输入自定义 denominator。来源：<a href="https://www.irs.gov/publications/p590b" target="_blank" rel="noopener">IRS Publication 590-B</a> 和 <a href="https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs" target="_blank" rel="noopener">IRS RMD FAQs</a>。</p>
+      <p class="bp-disclaimer">本工具仅用于教育性估算，不构成税务、法律、投资或退休规划建议。常见情形使用 IRS Publication 590-B Table III。来源：<a href="https://www.irs.gov/publications/p590b" target="_blank" rel="noopener">IRS Publication 590-B</a> 和 <a href="https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs" target="_blank" rel="noopener">IRS RMD FAQs</a>。</p>
     </section>
   </div>
 
@@ -109,7 +120,7 @@
     (function(){
       var uniformTable={72:27.4,73:26.5,74:25.5,75:24.6,76:23.7,77:22.9,78:22,79:21.1,80:20.2,81:19.4,82:18.5,83:17.7,84:16.8,85:16,86:15.2,87:14.4,88:13.7,89:12.9,90:12.2,91:11.5,92:10.8,93:10.1,94:9.5,95:8.9,96:8.4,97:7.8,98:7.3,99:6.8,100:6.4,101:6,102:5.6,103:5.2,104:4.9,105:4.6,106:4.3,107:4.1,108:3.9,109:3.7,110:3.5,111:3.4,112:3.3,113:3.1,114:3,115:2.9,116:2.8,117:2.7,118:2.5,119:2.3,120:2};
       var $=function(id){return document.getElementById(id)};
-      var inputIds=["bpAgeInput","bpBalance","bpAccountType","bpYoungerSpouse","bpManualFactor"];
+      var inputIds=["bpBirthYear","bpBalance","bpAnnualReturn","bpAccountType","bpYoungerSpouse"];
 
       function numberValue(id){return Number(String($(id).value).replace(/[^0-9.-]/g,""))||0}
       function money(n){
@@ -122,38 +133,61 @@
         if(age>=120){return uniformTable[120]}
         return uniformTable[age]||null;
       }
+      function rmdStartAge(birthYear){
+        if(birthYear>=1960){return 75}
+        if(birthYear>=1951){return 73}
+        if(birthYear>=1949){return 72}
+        return 72;
+      }
+      function renderRmdTable(startYear, startAge, balance, accountType, annualReturn){
+        var rows=[];
+        var currentBalance=balance;
+        var firstRmd=0;
+        for(var age=startAge;age<=100;age++){
+          var year=startYear+(age-startAge);
+          var factor=factorForAge(age);
+          var required=accountType!=="roth-owner"&&!!factor;
+          var rmd=required?currentBalance/factor:0;
+          if(age===startAge){firstRmd=rmd}
+          var percentage=required?100/factor:0;
+          var ending=Math.max(0,(currentBalance-rmd)*(1+annualReturn));
+          rows.push("<tr><td>"+year+"</td><td>"+age+" 岁</td><td>"+money(currentBalance)+"</td><td>"+(factor?factor.toFixed(1):"--")+"</td><td>"+(required?percentage.toFixed(2)+"%":"--")+"</td><td class=\"bp-rmd-value\">"+money(rmd)+"</td><td>"+money(ending)+"</td></tr>");
+          currentBalance=ending;
+        }
+        $("bpRmdRows").innerHTML=rows.join("");
+        return firstRmd;
+      }
       function render(){
-        var age=Math.max(1,Math.min(120,numberValue("bpAgeInput")));
+        var currentYear=new Date().getFullYear();
+        var birthYear=Math.max(1900,Math.min(currentYear,numberValue("bpBirthYear")));
+        var age=Math.max(1,Math.min(120,currentYear-birthYear));
         var balance=Math.max(0,numberValue("bpBalance"));
+        var annualReturn=Math.max(0,(Number($("bpAnnualReturn").value)||0)/100);
         var accountType=$("bpAccountType").value;
-        var manualFactor=numberValue("bpManualFactor");
-        var useManual=manualFactor>0;
-        var uniformFactor=factorForAge(age);
-        var factor=useManual?manualFactor:uniformFactor;
-        var required=accountType!=="roth-owner"&&!!factor;
-        var rmd=required&&factor?balance/factor:0;
-        var rate=required&&factor?100/factor:0;
+        var startAge=rmdStartAge(birthYear);
+        var startYear=birthYear+startAge;
+        var tableStartAge=Math.max(startAge,age);
+        var tableStartYear=birthYear+tableStartAge;
+        var firstRmd=renderRmdTable(tableStartYear,tableStartAge,balance,accountType,annualReturn);
 
-        $("bpAge").textContent=age;
-        $("bpFactor").textContent=required&&factor?factor.toFixed(1):"--";
-        $("bpRmdAmount").textContent=required?money(rmd):"$0";
-        $("bpRate").textContent=required&&factor?rate.toFixed(2)+"%":"--";
+        $("bpFirstRmdYear").textContent=tableStartYear;
+        $("bpFirstRmdAge").textContent=tableStartAge+" 岁";
+        $("bpRmdAmount").textContent=money(firstRmd);
         $("bpBalanceOut").textContent=money(balance);
-        $("bpCalcOut").textContent=required&&factor?money(balance)+" / "+factor.toFixed(1)+" = "+money(rmd):"--";
-        $("bpTableOut").textContent=useManual?"自定义 IRS denominator":"IRS Uniform Lifetime Table";
+        $("bpStartYearOut").textContent=tableStartYear+"，"+tableStartAge+" 岁";
         $("bpSummary").textContent="年底年龄 "+age;
 
         if(accountType==="roth-owner"){
           $("bpStatus").textContent="Roth IRA 和指定 Roth 账户的账户主人在世期间，通常不需要提领 lifetime RMD；受益人仍可能适用 RMD 规则。";
           $("bpNoteOut").textContent="未显示 Roth 账户主人在世期间的 RMD。";
-        }else if(!factor){
-          $("bpStatus").textContent="IRS Uniform Lifetime Table 从 72 岁开始。请输入 72 岁或以上，或在适用其他 IRS 表格时输入自定义 denominator。";
-          $("bpNoteOut").textContent="此年龄没有 Uniform Lifetime denominator。";
-        }else if($("bpYoungerSpouse").checked&&!useManual){
-          $("bpStatus").textContent="目前显示常见 Uniform Lifetime 估算。由于配偶是唯一受益人且年轻超过 10 岁，请用 IRS Table II 确认 denominator，或输入自定义 denominator。";
-          $("bpNoteOut").textContent="年轻配偶为唯一受益人时，可能使用 IRS Table II。";
+        }else if($("bpYoungerSpouse").checked){
+          $("bpStatus").textContent="如果配偶是唯一受益人且比您年轻超过 10 岁，实际 RMD 可能会更低，具体取决于配偶年龄。";
+          $("bpNoteOut").textContent="请查看 IRS Table II，Joint Life and Last Survivor Expectancy Table，按配偶年龄计算。";
+        }else if(age<startAge){
+          $("bpStatus").textContent="预计从 "+startYear+" 年开始 RMD，届时年龄为 "+startAge+" 岁。";
+          $("bpNoteOut").textContent="下方表格从预计第一年 RMD 开始。";
         }else{
-          $("bpStatus").textContent="预计 RMD 等于前一年 12 月 31 日账户余额除以输入年龄对应的 IRS denominator。";
+          $("bpStatus").textContent="下方表格使用 IRS Uniform Lifetime Table 估算到 100 岁的年度 RMD 提领。";
           $("bpNoteOut").textContent="请确认此人和账户类型当年是否需要 RMD。";
         }
       }

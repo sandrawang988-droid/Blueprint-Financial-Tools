@@ -43,6 +43,13 @@
     #bp-retirement-tool .bp-table th{position:sticky;top:0;background:#f6f8f5;color:#14231b;z-index:1}
     #bp-retirement-tool .bp-cta{margin:18px 0 0;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc}
     #bp-retirement-tool .bp-cta p{margin:0 0 14px;color:#40554b;font-size:17px;font-weight:900;line-height:1.5}
+    #bp-retirement-tool .bp-lead-box{margin:18px 0 0;padding:18px;background:#fff;border:1px solid #d9e1dc}
+    #bp-retirement-tool .bp-lead-box h2{margin:0 0 8px;font-size:22px;font-weight:900}
+    #bp-retirement-tool .bp-lead-box p{margin:0 0 14px;color:#40554b;font-size:16px;font-weight:900;line-height:1.5}
+    #bp-retirement-tool .bp-consent{display:flex;align-items:flex-start;gap:10px;margin:0 0 15px;font-size:14px}
+    #bp-retirement-tool .bp-consent input{width:22px;height:22px;min-width:22px;margin:1px 0 0}
+    #bp-retirement-tool .bp-lead-submit{min-height:48px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer}
+    #bp-retirement-tool .bp-lead-status{margin-top:12px;color:#176b4f;font-size:14px;font-weight:900;line-height:1.4}
     #bp-retirement-tool .bp-contact{color:#176b4f;font-size:15px;font-weight:900}
     #bp-retirement-tool .bp-contact a{color:#176b4f}
     #bp-retirement-tool .bp-action{min-height:46px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -110,6 +117,14 @@
         </div>
       </div>
 
+      <div class="bp-lead-box">
+        <h2>发送完整报告到邮箱</h2>
+        <p>请输入您的邮箱，我们会把这份退休续航报告发送给您，同时抄送一份给办公室。</p>
+        <label>邮箱<input id="bpLeadEmail" type="email" autocomplete="email" required></label>
+        <label class="bp-consent"><input id="bpLeadConsent" type="checkbox" required checked><span>我同意接收退休规划相关资讯，并可随时取消订阅。</span></label>
+        <button class="bp-lead-submit" id="bpLeadSubmit" type="button">发送报告到邮箱</button>
+        <div class="bp-lead-status" id="bpLeadStatus" aria-live="polite"></div>
+      </div>
       <div class="bp-cta">
         <p>如需获得个性化 CFP 退休规划分析，请预约咨询。</p>
         <p class="bp-contact">联系方式：info@sandrawangbiz.com ｜ 832-819-5527 ｜ <a href="https://www.freedombyblueprint.com" target="_blank" rel="noopener">www.freedombyblueprint.com</a></p>
@@ -135,6 +150,36 @@
         return sign+"$"+n.toLocaleString("en-US");
       }
       function setMoneyFormat(el){el.value=money(numberValue(el.id))}
+      function setLeadStatus(message){$("bpLeadStatus").textContent=message||""}
+      function inputData(){
+        return inputIds.map(function(id){
+          var label=[].slice.call($("bpRetirementForm").querySelectorAll("label")).filter(function(item){return item.querySelector("#"+id)})[0];
+          return {label:label?label.childNodes[0].textContent.trim():id,value:$(id).value};
+        });
+      }
+      function projectionData(){
+        return [].slice.call(document.querySelectorAll("#bpProjectionRows tr")).slice(0,40).map(function(row){
+          return {age:row.children[0].textContent.trim(),expense:row.children[1].textContent.trim(),socialSecurity:row.children[2].textContent.trim(),netWithdrawal:row.children[3].textContent.trim(),balance:row.children[4].textContent.trim()};
+        });
+      }
+      function reportData(){
+        return {summary:$("bpSummary").textContent,status:$("bpStatus").textContent,inputs:inputData(),metrics:[{label:"退休资金预计耗尽年龄",value:$("bpDepletionAge").textContent},{label:"预计可用年数",value:$("bpSustainYears").textContent},{label:"退休时预计资产",value:$("bpRetirementBalance").textContent},{label:"退休第一年净提款",value:$("bpFirstWithdrawal").textContent}],projection:projectionData()};
+      }
+      function reportText(){
+        var data=reportData();
+        return ["退休续航报告","邮箱："+($("bpLeadEmail").value||""),"",data.status,"","输入资料"].concat(data.inputs.map(function(item){return item.label+"："+item.value}),["","测算结果"],data.metrics.map(function(item){return item.label+"："+item.value}),["","逐年退休投影"],data.projection.map(function(row){return [row.age,row.expense,row.socialSecurity,row.netWithdrawal,row.balance].join(" | ")}),["","免责声明：本报告仅用于教育和初步规划参考，不构成投资、税务、法律、保险或退休规划建议。","","联系方式：info@sandrawangbiz.com | 832-819-5527 | www.freedombyblueprint.com"]).join("\n");
+      }
+      function collectLead(){
+        var email=$("bpLeadEmail");
+        var consent=$("bpLeadConsent");
+        if(!email.value.trim()||!consent.checked){setLeadStatus("请输入邮箱并保留同意接收资讯选项。");return null}
+        if(!email.checkValidity()){setLeadStatus("请输入有效的邮箱地址。");return null}
+        return {email:email.value.trim(),consent:consent.checked,createdAt:new Date().toISOString(),report:reportText(),reportData:reportData()};
+      }
+      function sendLead(lead){
+        setLeadStatus("正在发送报告...");
+        return fetch("/api/send-retirement-longevity-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(lead)}).then(function(response){return response.json().catch(function(){return{ok:response.ok,message:response.ok?"报告已发送。":"报告暂时无法发送。"}})}).catch(function(){return{ok:false,message:"暂时无法连接发送端点。请部署到 Vercel 后再测试自动发送。"}});
+      }
 
       function project(){
         var currentAge=Math.max(18,numberValue("bpCurrentAge"));
@@ -236,6 +281,7 @@
       $("bpRetirementForm").addEventListener("reset",function(){
         setTimeout(function(){moneyIds.forEach(function(id){setMoneyFormat($(id))});render()},0);
       });
+      $("bpLeadSubmit").addEventListener("click",function(){var lead=collectLead();if(!lead)return;sendLead(lead).then(function(result){setLeadStatus(result.message||"Report request received.")})});
       moneyIds.forEach(function(id){setMoneyFormat($(id))});
       render();
     })();

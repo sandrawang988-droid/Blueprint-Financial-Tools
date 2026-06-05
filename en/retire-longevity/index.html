@@ -43,6 +43,13 @@
     #bp-retirement-tool .bp-table th{position:sticky;top:0;background:#f6f8f5;color:#14231b;z-index:1}
     #bp-retirement-tool .bp-cta{margin:18px 0 0;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc}
     #bp-retirement-tool .bp-cta p{margin:0 0 14px;color:#40554b;font-size:17px;font-weight:900;line-height:1.5}
+    #bp-retirement-tool .bp-lead-box{margin:18px 0 0;padding:18px;background:#fff;border:1px solid #d9e1dc}
+    #bp-retirement-tool .bp-lead-box h2{margin:0 0 8px;font-size:22px;font-weight:900}
+    #bp-retirement-tool .bp-lead-box p{margin:0 0 14px;color:#40554b;font-size:16px;font-weight:900;line-height:1.5}
+    #bp-retirement-tool .bp-consent{display:flex;align-items:flex-start;gap:10px;margin:0 0 15px;font-size:14px}
+    #bp-retirement-tool .bp-consent input{width:22px;height:22px;min-width:22px;margin:1px 0 0}
+    #bp-retirement-tool .bp-lead-submit{min-height:48px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer}
+    #bp-retirement-tool .bp-lead-status{margin-top:12px;color:#176b4f;font-size:14px;font-weight:900;line-height:1.4}
     #bp-retirement-tool .bp-contact{color:#176b4f;font-size:15px;font-weight:900}
     #bp-retirement-tool .bp-contact a{color:#176b4f}
     #bp-retirement-tool .bp-action{min-height:46px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -110,6 +117,14 @@
         </div>
       </div>
 
+      <div class="bp-lead-box">
+        <h2>Send Complete Report to Email</h2>
+        <p>Enter your email and we will send this retirement runway report to you. A copy will also be sent to our office.</p>
+        <label>Email<input id="bpLeadEmail" type="email" autocomplete="email" required></label>
+        <label class="bp-consent"><input id="bpLeadConsent" type="checkbox" required checked><span>I agree to receive retirement planning information and understand I can unsubscribe anytime.</span></label>
+        <button class="bp-lead-submit" id="bpLeadSubmit" type="button">Send Report to Email</button>
+        <div class="bp-lead-status" id="bpLeadStatus" aria-live="polite"></div>
+      </div>
       <div class="bp-cta">
         <p>For a personalized CFP retirement planning analysis, schedule a consultation.</p>
         <p class="bp-contact">Contact: info@sandrawangbiz.com | 832-819-5527 | <a href="https://www.freedombyblueprint.com" target="_blank" rel="noopener">www.freedombyblueprint.com</a></p>
@@ -135,6 +150,36 @@
         return sign+"$"+n.toLocaleString("en-US");
       }
       function setMoneyFormat(el){el.value=money(numberValue(el.id))}
+      function setLeadStatus(message){$("bpLeadStatus").textContent=message||""}
+      function inputData(){
+        return inputIds.map(function(id){
+          var label=[].slice.call($("bpRetirementForm").querySelectorAll("label")).filter(function(item){return item.querySelector("#"+id)})[0];
+          return {label:label?label.childNodes[0].textContent.trim():id,value:$(id).value};
+        });
+      }
+      function projectionData(){
+        return [].slice.call(document.querySelectorAll("#bpProjectionRows tr")).slice(0,40).map(function(row){
+          return {age:row.children[0].textContent.trim(),expense:row.children[1].textContent.trim(),socialSecurity:row.children[2].textContent.trim(),netWithdrawal:row.children[3].textContent.trim(),balance:row.children[4].textContent.trim()};
+        });
+      }
+      function reportData(){
+        return {summary:$("bpSummary").textContent,status:$("bpStatus").textContent,inputs:inputData(),metrics:[{label:"Estimated depletion age",value:$("bpDepletionAge").textContent},{label:"Estimated years available",value:$("bpSustainYears").textContent},{label:"Estimated balance at retirement",value:$("bpRetirementBalance").textContent},{label:"First-year net withdrawal",value:$("bpFirstWithdrawal").textContent}],projection:projectionData()};
+      }
+      function reportText(){
+        var data=reportData();
+        return ["Retirement Runway Report","Email: "+($("bpLeadEmail").value||""),"",data.status,"","Inputs"].concat(data.inputs.map(function(item){return item.label+": "+item.value}),["","Results"],data.metrics.map(function(item){return item.label+": "+item.value}),["","Year-by-Year Projection"],data.projection.map(function(row){return [row.age,row.expense,row.socialSecurity,row.netWithdrawal,row.balance].join(" | ")}),["","Disclaimer: This report is for educational and preliminary planning purposes only. It is not investment, tax, legal, insurance, or retirement planning advice.","","Contact: info@sandrawangbiz.com | 832-819-5527 | www.freedombyblueprint.com"]).join("\n");
+      }
+      function collectLead(){
+        var email=$("bpLeadEmail");
+        var consent=$("bpLeadConsent");
+        if(!email.value.trim()||!consent.checked){setLeadStatus("Please enter your email and keep the consent box checked.");return null}
+        if(!email.checkValidity()){setLeadStatus("Please enter a valid email address.");return null}
+        return {email:email.value.trim(),consent:consent.checked,createdAt:new Date().toISOString(),report:reportText(),reportData:reportData()};
+      }
+      function sendLead(lead){
+        setLeadStatus("Sending report...");
+        return fetch("/api/send-retirement-longevity-report-en",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(lead)}).then(function(response){return response.json().catch(function(){return{ok:response.ok,message:response.ok?"Report sent.":"Report could not be sent."}})}).catch(function(){return{ok:false,message:"Could not connect to the email service."}});
+      }
 
       function project(){
         var currentAge=Math.max(18,numberValue("bpCurrentAge"));
@@ -236,6 +281,7 @@
       $("bpRetirementForm").addEventListener("reset",function(){
         setTimeout(function(){moneyIds.forEach(function(id){setMoneyFormat($(id))});render()},0);
       });
+      $("bpLeadSubmit").addEventListener("click",function(){var lead=collectLead();if(!lead)return;sendLead(lead).then(function(result){setLeadStatus(result.message||"Report request received.")})});
       moneyIds.forEach(function(id){setMoneyFormat($(id))});
       render();
     })();
