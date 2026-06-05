@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退休缺口计算器</title>
+<div id="bp-gap-tool">
+  <style>
+    #bp-gap-tool{max-width:1080px;margin:0 auto;padding:28px 14px;background:#f6faf8;color:#14231b;font-family:Arial,"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+    #bp-gap-tool *{box-sizing:border-box}
+    #bp-gap-tool h1,#bp-gap-tool h2,#bp-gap-tool h3,#bp-gap-tool p{margin-top:0}
+    #bp-gap-tool h1{margin:0 0 10px;font-size:clamp(24px,3vw,30px);line-height:1.18;font-weight:900;color:#111;letter-spacing:0}
+    #bp-gap-tool .bp-kicker{margin:0 0 8px;color:#106b4d;font-size:13px;font-weight:900;text-transform:uppercase}
+    #bp-gap-tool .bp-lede{max-width:800px;margin:0 0 22px;color:#40554b;font-size:20px;line-height:1.55;font-weight:800}
+    #bp-gap-tool .bp-grid{display:grid;grid-template-columns:minmax(290px,390px) minmax(0,1fr);gap:18px;align-items:start}
+    #bp-gap-tool .bp-panel{min-width:0;background:#fff;border:1px solid #d9e1dc;padding:22px;box-shadow:0 18px 45px rgba(22,33,27,.08)}
+    #bp-gap-tool .bp-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    #bp-gap-tool .bp-heading h2{margin:0;font-size:22px;font-weight:900}
+    #bp-gap-tool .bp-note{color:#65726b;font-size:13px;font-weight:900}
+    #bp-gap-tool .bp-reset{width:38px;height:38px;border:1px solid #d9e1dc;background:#f8faf8;color:#176b4f;font-size:20px;cursor:pointer}
+    #bp-gap-tool label{display:grid;gap:9px;margin:0 0 15px;color:#3f4d45;font-size:17px;font-weight:900;line-height:1.25}
+    #bp-gap-tool input{width:100%;height:58px;border:1px solid #c9d4ce;background:#fbfcfb;color:#14231b;padding:0 15px;font-size:23px;font-weight:800;line-height:1.1}
+    #bp-gap-tool .bp-unit{display:grid;grid-template-columns:1fr 46px;border:1px solid #c9d4ce;background:#fbfcfb}
+    #bp-gap-tool .bp-unit input{border:0;background:transparent}
+    #bp-gap-tool .bp-unit span{display:grid;place-items:center;border-left:1px solid #d7dfda;color:#65726b;font-weight:900}
+    #bp-gap-tool .bp-fixed{margin:-4px 0 16px;padding:12px 14px;background:#f4f7f5;border-left:5px solid #176b4f;color:#40554b;font-size:15px;font-weight:900}
+    #bp-gap-tool .bp-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    #bp-gap-tool .bp-result{min-height:138px;padding:20px;background:#176b4f;color:#fff}
+    #bp-gap-tool .bp-result:nth-child(2){background:#13838d}
+    #bp-gap-tool .bp-result span,#bp-gap-tool .bp-card span{display:block;font-size:16px;font-weight:900;line-height:1.25}
+    #bp-gap-tool .bp-result strong{display:block;margin-top:12px;font-size:clamp(30px,6vw,50px);line-height:1.03;overflow-wrap:anywhere}
+    #bp-gap-tool .bp-conclusion{margin:0 0 14px;padding:18px;border-left:5px solid #176b4f;background:#eef8f3;color:#123d2f;font-size:19px;font-weight:900;line-height:1.55}
+    #bp-gap-tool .bp-conclusion.is-short{border-left-color:#b42318;background:#fff1f0;color:#8f1d14}
+    #bp-gap-tool .bp-status{margin:0 0 14px;padding:18px;border-left:5px solid #b7791f;background:#fff8eb;color:#5f4118;font-size:18px;font-weight:900;line-height:1.55}
+    #bp-gap-tool .bp-status:empty{display:none}
+    #bp-gap-tool .bp-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    #bp-gap-tool .bp-card{min-height:100px;padding:16px;background:#f6f8f5;border-left:5px solid #244f9e}
+    #bp-gap-tool .bp-card:nth-child(2){border-left-color:#b7791f}
+    #bp-gap-tool .bp-card.is-good{border-left-color:#176b4f;background:#eef8f3}
+    #bp-gap-tool .bp-card.is-short{border-left-color:#b42318;background:#fff1f0}
+    #bp-gap-tool .bp-card.is-short span,#bp-gap-tool .bp-card.is-short strong{color:#8f1d14}
+    #bp-gap-tool .bp-card.is-good span,#bp-gap-tool .bp-card.is-good strong{color:#123d2f}
+    #bp-gap-tool .bp-card strong{display:block;margin-top:10px;font-size:clamp(25px,5vw,36px);line-height:1.05;overflow-wrap:anywhere}
+    #bp-gap-tool .bp-table{width:100%;border-collapse:collapse;margin-top:10px;color:#40554b;font-size:15px;font-weight:900}
+    #bp-gap-tool .bp-table th,#bp-gap-tool .bp-table td{padding:10px;border-bottom:1px solid #d9e1dc;text-align:left;vertical-align:top}
+    #bp-gap-tool .bp-table th{color:#14231b;background:#f6f8f5}
+    #bp-gap-tool .bp-table td.is-good{color:#176b4f}
+    #bp-gap-tool .bp-table td.is-short{color:#8f1d14}
+    #bp-gap-tool .bp-cta{margin:18px 0 0;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc}
+    #bp-gap-tool .bp-cta p{margin:0 0 14px;color:#40554b;font-size:17px;font-weight:900;line-height:1.5}
+    #bp-gap-tool .bp-lead-box{margin:18px 0 0;padding:18px;background:#fff;border:1px solid #d9e1dc}
+    #bp-gap-tool .bp-lead-box h2{margin:0 0 8px;font-size:22px;font-weight:900}
+    #bp-gap-tool .bp-lead-box p{margin:0 0 14px;color:#40554b;font-size:16px;font-weight:900;line-height:1.5}
+    #bp-gap-tool .bp-consent{display:flex;align-items:flex-start;gap:10px;margin:0 0 15px;font-size:14px}
+    #bp-gap-tool .bp-consent input{width:22px;height:22px;min-width:22px;margin:1px 0 0}
+    #bp-gap-tool .bp-lead-submit{min-height:48px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer}
+    #bp-gap-tool .bp-lead-status{margin-top:12px;color:#176b4f;font-size:14px;font-weight:900;line-height:1.4}
+    #bp-gap-tool .bp-contact{color:#176b4f;font-size:15px;font-weight:900}
+    #bp-gap-tool .bp-contact a,#bp-gap-tool .bp-disclaimer a{color:#176b4f}
+    #bp-gap-tool .bp-action{min-height:46px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    #bp-gap-tool .bp-back{margin:0 0 18px;min-height:42px;border:1px solid #176b4f;background:#fff;color:#176b4f;padding:0 14px;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+    #bp-gap-tool .bp-disclaimer{margin:12px 0 0;color:#65726b;font-size:12px;line-height:1.45}
+    @media(max-width:900px){#bp-gap-tool .bp-grid{grid-template-columns:1fr}}
+    @media(max-width:560px){#bp-gap-tool{max-width:94%;padding:24px 0}#bp-gap-tool .bp-panel{padding:20px}#bp-gap-tool .bp-results,#bp-gap-tool .bp-cards{grid-template-columns:1fr}#bp-gap-tool .bp-result{min-height:124px}#bp-gap-tool label{font-size:17px}#bp-gap-tool input{height:60px;font-size:24px}#bp-gap-tool .bp-action,#bp-gap-tool .bp-back{width:100%;min-height:58px;font-size:18px}#bp-gap-tool .bp-table{font-size:13px}}
+  </style>
+
+  <a class="bp-back" href="../">返回计算器首页</a>
+  <p class="bp-kicker">Freedom by Blueprint Planning Tool</p>
+  <h1>退休缺口计算器</h1>
+  <p class="bp-lede">估算预期退休资源是否足够覆盖理想生活开支，并查看可能需要准备多少投资资产来补足缺口。</p>
+
+  <div class="bp-grid">
+    <form class="bp-panel" id="bpGapForm">
+      <div class="bp-heading">
+        <h2>输入资料</h2>
+        <button class="bp-reset" type="reset" title="重设计算器" aria-label="重设计算器">&#8634;</button>
+      </div>
+
+      <label>当前年龄<input id="bpCurrentAge" type="number" min="18" max="90" value="45"></label>
+      <label>计划退休年龄<input id="bpRetirementAge" type="number" min="40" max="90" value="67"></label>
+      <label>计划生活到的年龄<input id="bpLifeExpectancy" type="number" min="50" max="120" value="90"></label>
+      <label>退休后每年支出（Today's $）<input id="bpTargetIncome" type="text" inputmode="numeric" value="$100,000"></label>
+      <label>社保收入（Today's $）<input id="bpSocialSecurity" type="text" inputmode="numeric" value="$50,000"></label>
+      <label>Pension 企业退休金（Future's $）<input id="bpPension" type="text" inputmode="numeric" value="$0"></label>
+      <label>Annuity 个人年金（Future's $）<input id="bpOtherIncome" type="text" inputmode="numeric" value="$0"></label>
+      <label>当前退休储蓄<input id="bpCurrentSavings" type="text" inputmode="numeric" value="$650,000"></label>
+      <label>退休前年度储蓄<input id="bpAnnualSavings" type="text" inputmode="numeric" value="$20,000"></label>
+      <label>退休前假设年回报率<span class="bp-unit"><input id="bpAnnualReturn" type="number" min="0" max="20" step="0.1" value="8"><span>%</span></span></label>
+      <p class="bp-fixed">通胀率：固定为 3% | 退休后年回报率：固定为 5%</p>
+      <p class="bp-fixed">目前预计退休开支会用 3% 通胀率换算成退休时所需金额。</p>
+    </form>
+
+    <section class="bp-panel">
+      <div class="bp-heading">
+        <h2>计算结果</h2>
+        <span class="bp-note" id="bpSummary">即时估算</span>
+      </div>
+
+      <div class="bp-results">
+        <article class="bp-result"><span>年度退休缺口</span><strong id="bpGapAmount">--</strong></article>
+        <article class="bp-result"><span>预估终身退休缺口</span><strong id="bpNeededPortfolio">--</strong></article>
+      </div>
+
+      <p class="bp-conclusion" id="bpConclusion">请输入资料查看清楚的结论。</p>
+      <p class="bp-status" id="bpStatus">请输入资料查看估算结果。</p>
+
+      <div class="bp-cards">
+        <article class="bp-card"><span>预计稳定年收入</span><strong id="bpReliableIncome">$0</strong></article>
+        <article class="bp-card" id="bpSurplusCard"><span>预估资产余裕或不足</span><strong id="bpSurplusShortfall">$0</strong></article>
+      </div>
+
+      <h3>规划摘要</h3>
+      <table class="bp-table" aria-label="退休缺口摘要">
+        <tbody>
+          <tr><th>退休时目标开支</th><td id="bpTargetOut">$0</td></tr>
+          <tr><th>退休时 Social Security</th><td id="bpSocialSecurityOut">$0</td></tr>
+          <tr><th>纳入计算的稳定收入</th><td id="bpIncomeOut">$0</td></tr>
+          <tr><th>退休时预估储蓄</th><td id="bpProjectedSavingsOut">$0</td></tr>
+          <tr><th>距离退休年数</th><td id="bpYearsOut">0</td></tr>
+          <tr><th>退休规划年限</th><td id="bpHorizonOut">0 年</td></tr>
+          <tr><th>累计预估退休缺口</th><td id="bpCumulativeGapOut">$0</td></tr>
+          <tr><th>预估投资资产差额</th><td id="bpPortfolioDiff">--</td></tr>
+        </tbody>
+      </table>
+
+      <div class="bp-cta">
+        <p>退休规划需要同时考虑储蓄、税务、Social Security 领取时间、保险与投资风险。若需要 CFP 个性化规划分析，欢迎预约咨询。</p>
+        <p class="bp-contact">联系方式：info@sandrawangbiz.com | 832-819-5527 | <a href="https://www.freedombyblueprint.com" target="_blank" rel="noopener">www.freedombyblueprint.com</a></p>
+        <a class="bp-action" href="mailto:info@sandrawangbiz.com?subject=退休缺口规划咨询">预约免费咨询</a>
+      </div>
+      <div class="bp-lead-box">
+        <h2>发送完整报告到邮箱</h2>
+        <p>请输入您的邮箱，我们会把这份退休缺口报告发送给您，同时抄送一份给办公室。</p>
+        <label>邮箱<input id="bpLeadEmail" type="email" autocomplete="email" required></label>
+        <label class="bp-consent"><input id="bpLeadConsent" type="checkbox" required checked><span>我同意接收退休规划相关资讯，并可随时取消订阅。</span></label>
+        <button class="bp-lead-submit" id="bpLeadSubmit" type="button">发送报告到邮箱</button>
+        <div class="bp-lead-status" id="bpLeadStatus" aria-live="polite"></div>
+      </div>
+      <p class="bp-disclaimer">本工具仅供教育性估算，不构成投资、税务、法律、保险或退休规划建议。本工具使用简化的通胀与退休缺口假设，并不保证退休收入可持续终身。</p>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      var $=function(id){return document.getElementById(id)};
+      var INFLATION=0.03;
+      var POST_RETIREMENT_RETURN=0.05;
+      var inputIds=["bpCurrentAge","bpRetirementAge","bpLifeExpectancy","bpTargetIncome","bpSocialSecurity","bpPension","bpOtherIncome","bpCurrentSavings","bpAnnualSavings","bpAnnualReturn"];
+      var moneyIds=["bpTargetIncome","bpSocialSecurity","bpPension","bpOtherIncome","bpCurrentSavings","bpAnnualSavings"];
+
+      function numberValue(id){return Number(String($(id).value).replace(/[^0-9.-]/g,""))||0}
+      function money(n){
+        var sign=n<0?"-":"";
+        n=Math.abs(Math.round(n));
+        return sign+"$"+n.toLocaleString("en-US");
+      }
+      function setMoneyFormat(el){el.value=money(numberValue(el.id))}
+      function extraSavingsNeeded(shortfall, years, annualReturn){
+        if(shortfall<=0){return 0}
+        if(years<=0){return shortfall}
+        if(annualReturn<=0){return shortfall/years}
+        return shortfall*annualReturn/(Math.pow(1+annualReturn,years)-1);
+      }
+      function setLeadStatus(message){$("bpLeadStatus").textContent=message||""}
+      function inputData(){
+        return ["bpCurrentAge","bpRetirementAge","bpLifeExpectancy","bpTargetIncome","bpSocialSecurity","bpPension","bpOtherIncome","bpCurrentSavings","bpAnnualSavings","bpAnnualReturn"].map(function(id){
+          var label=[].slice.call($("bpGapForm").querySelectorAll("label")).filter(function(item){return item.querySelector("#"+id)})[0];
+          return {label:label?label.childNodes[0].textContent.trim():id,value:$(id).value};
+        });
+      }
+      function snapshotData(){
+        return [].slice.call(document.querySelectorAll(".bp-table tbody tr")).map(function(row){
+          return {label:row.children[0].textContent.trim(),value:row.children[1].textContent.trim()};
+        });
+      }
+      function reportData(){
+        var shortfall=$("bpSurplusCard").className.indexOf("is-short")>-1;
+        return {summary:$("bpSummary").textContent,shortfall:shortfall,conclusion:$("bpConclusion").textContent,inputs:inputData(),metrics:[{label:"年度退休缺口",value:$("bpGapAmount").textContent},{label:"预估终身退休缺口",value:$("bpNeededPortfolio").textContent},{label:"预计稳定年收入",value:$("bpReliableIncome").textContent},{label:"预估资产余裕或不足",value:$("bpSurplusShortfall").textContent}],snapshot:snapshotData()};
+      }
+      function reportText(){
+        var data=reportData();
+        return ["退休缺口报告","邮箱："+($("bpLeadEmail").value||""),"",data.conclusion,"","输入资料"].concat(data.inputs.map(function(item){return item.label+"："+item.value}),["","计算结果"],data.metrics.map(function(item){return item.label+"："+item.value}),["","规划摘要"],data.snapshot.map(function(item){return item.label+"："+item.value}),["","免责声明：本报告仅用于教育和初步规划参考，不构成投资、税务、法律、保险或退休规划建议。","","联系方式：info@sandrawangbiz.com | 832-819-5527 | www.freedombyblueprint.com"]).join("\n");
+      }
+      function collectLead(){
+        var email=$("bpLeadEmail");
+        var consent=$("bpLeadConsent");
+        if(!email.value.trim()||!consent.checked){setLeadStatus("请输入邮箱并保留同意接收资讯选项。");return null}
+        if(!email.checkValidity()){setLeadStatus("请输入有效的邮箱地址。");return null}
+        return {email:email.value.trim(),consent:consent.checked,createdAt:new Date().toISOString(),report:reportText(),reportData:reportData()};
+      }
+      function sendLead(lead){
+        setLeadStatus("正在发送报告...");
+        return fetch("/api/send-retirement-gap-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(lead)}).then(function(response){return response.json().catch(function(){return{ok:response.ok,message:response.ok?"报告已发送。":"报告暂时无法发送。"}})}).catch(function(){return{ok:false,message:"暂时无法连接发送端点。请部署到 Vercel 后再测试自动发送。"}});
+      }
+      function render(){
+        var currentAge=Math.max(18,numberValue("bpCurrentAge"));
+        var retirementAge=Math.max(currentAge,numberValue("bpRetirementAge"));
+        var lifeExpectancy=Math.max(retirementAge,numberValue("bpLifeExpectancy"));
+        var yearsToRetire=Math.max(0,retirementAge-currentAge);
+        var retirementYears=Math.max(0,lifeExpectancy-retirementAge);
+        var target=Math.max(0,numberValue("bpTargetIncome"));
+        var social=Math.max(0,numberValue("bpSocialSecurity"));
+        var socialAtRetirement=social*Math.pow(1+INFLATION,yearsToRetire);
+        var pension=Math.max(0,numberValue("bpPension"));
+        var other=Math.max(0,numberValue("bpOtherIncome"));
+        var savings=Math.max(0,numberValue("bpCurrentSavings"));
+        var annualSavings=Math.max(0,numberValue("bpAnnualSavings"));
+        var annualReturn=Math.max(0,(Number($("bpAnnualReturn").value)||0)/100);
+        var targetAtRetirement=target*Math.pow(1+INFLATION,yearsToRetire);
+        var projectedSavings=savings;
+        for(var year=0;year<yearsToRetire;year++){
+          projectedSavings=projectedSavings*(1+annualReturn)+annualSavings;
+        }
+        var reliableIncome=socialAtRetirement+pension+other;
+        var gap=Math.max(0,targetAtRetirement-reliableIncome);
+        var cumulativeGap=0;
+        var annualGap=gap;
+        for(var retireYear=0;retireYear<retirementYears;retireYear++){
+          cumulativeGap=cumulativeGap*(1+POST_RETIREMENT_RETURN)+annualGap;
+          annualGap=annualGap*(1+INFLATION);
+        }
+        var neededPortfolio=cumulativeGap;
+        var diff=projectedSavings-cumulativeGap;
+        var extraAnnualSavings=extraSavingsNeeded(Math.abs(Math.min(0,diff)),yearsToRetire,annualReturn);
+
+        $("bpGapAmount").textContent=money(gap);
+        $("bpNeededPortfolio").textContent=money(neededPortfolio);
+        $("bpReliableIncome").textContent=money(reliableIncome);
+        $("bpSurplusShortfall").textContent=money(diff);
+        $("bpSurplusCard").className=diff>=0?"bp-card is-good":"bp-card is-short";
+        $("bpTargetOut").textContent=money(targetAtRetirement)+"，今天金额为 "+money(target);
+        $("bpSocialSecurityOut").textContent=money(socialAtRetirement)+"，今天金额为 "+money(social);
+        $("bpIncomeOut").textContent=money(reliableIncome);
+        $("bpProjectedSavingsOut").textContent=money(projectedSavings);
+        $("bpYearsOut").textContent=yearsToRetire+" 年";
+        $("bpHorizonOut").textContent=retirementYears+" 年，到 "+lifeExpectancy+" 岁";
+        $("bpCumulativeGapOut").textContent=money(cumulativeGap);
+        $("bpPortfolioDiff").textContent=diff>=0?money(diff)+" 预估余裕":money(Math.abs(diff))+" 预估额外资产需求";
+        $("bpPortfolioDiff").className=diff>=0?"is-good":"is-short";
+        $("bpSummary").textContent="计划 "+retirementAge+" 岁退休";
+
+        if(gap<=0){
+          $("bpConclusion").className="bp-conclusion";
+          $("bpConclusion").textContent="恭喜，根据输入资料，预计退休资源可以覆盖估算的退休缺口。";
+          $("bpStatus").textContent="根据输入资料，稳定收入来源看起来可以覆盖通胀调整后的目标开支。仍建议进一步评估税务、配偶收入、医疗和长期照护成本。";
+        }else if(diff>=0){
+          $("bpConclusion").className="bp-conclusion";
+          $("bpConclusion").textContent="恭喜，退休时预估储蓄足够覆盖退休缺口，并且预计还有 "+money(diff)+" 的余裕。";
+          $("bpStatus").textContent="根据输入资料，退休时预估储蓄看起来可以覆盖到 "+lifeExpectancy+" 岁的累计退休缺口。完整规划仍应压力测试投资回报、税务、医疗成本和开支变化。";
+        }else{
+          $("bpConclusion").className="bp-conclusion is-short";
+          $("bpConclusion").textContent="目前还不能安心退休。您在退休时还需要额外准备 "+money(Math.abs(diff))+"，也就是退休前每年大约需要多储蓄 "+money(extraAnnualSavings)+"。";
+          $("bpStatus").textContent="";
+        }
+      }
+
+      inputIds.forEach(function(id){$(id).addEventListener("input",render);$(id).addEventListener("change",render)});
+      moneyIds.forEach(function(id){$(id).addEventListener("blur",function(){setMoneyFormat($(id));render()})});
+      $("bpGapForm").addEventListener("reset",function(){setTimeout(function(){moneyIds.forEach(function(id){setMoneyFormat($(id))});render()},0)});
+      $("bpLeadSubmit").addEventListener("click",function(){var lead=collectLead();if(!lead)return;sendLead(lead).then(function(result){setLeadStatus(result.message||"Report request received.")})});
+      moneyIds.forEach(function(id){setMoneyFormat($(id))});
+      render();
+    })();
+  </script>
+</div>
+</html>

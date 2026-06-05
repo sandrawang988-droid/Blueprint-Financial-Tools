@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大学费用计算器</title>
+<div id="bp-college-tool" style="max-width:1180px;margin:0;padding:32px 16px;background:#f6faf8;color:#14231b;font-family:Arial,'Microsoft YaHei',sans-serif;">
+  <style>
+    #bp-college-tool *{box-sizing:border-box}
+    #bp-college-tool h1,#bp-college-tool h2,#bp-college-tool p{margin-top:0}
+    #bp-college-tool h1{margin:0 0 12px;font-size:clamp(24px,3vw,30px);line-height:1.18;font-weight:900;letter-spacing:0;color:#111}
+    #bp-college-tool .bp-kicker{margin:0 0 8px;color:#106b4d;font-size:13px;font-weight:800}
+    #bp-college-tool .bp-lede{max-width:760px;margin:0 0 18px;color:#40554b;font-size:16px;line-height:1.6}
+    #bp-college-tool .bp-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+    #bp-college-tool .bp-tab{min-height:44px;border:1px solid #cfdad3;background:#fff;color:#106b4d;padding:0 16px;font-weight:800;cursor:pointer}
+    #bp-college-tool .bp-tab.active{background:#176b4f;color:#fff;border-color:#176b4f}
+    #bp-college-tool .bp-grid{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:20px;align-items:start}
+    #bp-college-tool .bp-panel{background:#fff;border:1px solid #d9e1dc;padding:22px;box-shadow:0 18px 45px rgba(22,33,27,.08)}
+    #bp-college-tool .bp-heading{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:18px}
+    #bp-college-tool .bp-heading h2{margin:0;font-size:18px;font-weight:900}
+    #bp-college-tool .bp-note{color:#65726b;font-size:14px;font-weight:800}
+    #bp-college-tool .bp-reset{width:38px;height:38px;border:1px solid #d9e1dc;background:#f8faf8;color:#176b4f;font-size:20px;cursor:pointer}
+    #bp-college-tool .bp-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    #bp-college-tool label{display:grid;gap:7px;margin:0 0 16px;color:#3f4d45;font-size:14px;font-weight:800}
+    #bp-college-tool input,#bp-college-tool select{width:100%;height:46px;border:1px solid #c9d4ce;border-radius:0;background:#fbfcfb;color:#14231b;padding:0 12px;font-size:16px}
+    #bp-college-tool .bp-unit{display:grid;grid-template-columns:1fr 42px;border:1px solid #c9d4ce;background:#fbfcfb}
+    #bp-college-tool .bp-unit input{border:0;background:transparent}
+    #bp-college-tool .bp-unit span{display:grid;place-items:center;border-left:1px solid #d7dfda;color:#65726b}
+    #bp-college-tool .bp-hidden{display:none!important}
+    #bp-college-tool .bp-results{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+    #bp-college-tool .bp-result{min-height:146px;padding:22px;background:#176b4f;color:#fff}
+    #bp-college-tool .bp-result:nth-child(2){background:#13838d}
+    #bp-college-tool .bp-result span,#bp-college-tool .bp-card span,#bp-college-tool .bp-detail span{display:block;font-size:13px;font-weight:800}
+    #bp-college-tool .bp-result strong{display:block;margin-top:14px;font-size:clamp(28px,3vw,42px);line-height:1.05;overflow-wrap:anywhere}
+    #bp-college-tool .bp-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    #bp-college-tool .bp-card{min-height:108px;padding:18px;background:#f6f8f5;border-left:5px solid #13838d}
+    #bp-college-tool .bp-card:nth-child(2){background:#fff8eb;border-left-color:#b7791f}
+    #bp-college-tool .bp-card strong{display:block;margin-top:12px;font-size:clamp(22px,2vw,30px);overflow-wrap:anywhere}
+    #bp-college-tool .bp-details{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:16px;border:1px solid #d9e1dc;background:#d9e1dc}
+    #bp-college-tool .bp-detail{min-height:88px;padding:14px;background:#fff}
+    #bp-college-tool .bp-detail span{color:#65726b}
+    #bp-college-tool .bp-detail strong{display:block;margin-top:8px;font-size:17px}
+    #bp-college-tool .bp-table-wrap{margin-top:20px;border-top:1px solid #d9e1dc;padding-top:18px}
+    #bp-college-tool .bp-table-scroll{overflow-x:auto;border:1px solid #d9e1dc}
+    #bp-college-tool table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse;background:#fff}
+    #bp-college-tool table.bp-single-table{min-width:0;table-layout:fixed}
+    #bp-college-tool th,#bp-college-tool td{padding:12px 14px;border-bottom:1px solid #d9e1dc;text-align:right;white-space:nowrap}
+    #bp-college-tool th:first-child,#bp-college-tool td:first-child{width:74px}
+    #bp-college-tool th:nth-child(2),#bp-college-tool td:nth-child(2){width:76px}
+    #bp-college-tool th:last-child,#bp-college-tool td:last-child{width:118px}
+    #bp-college-tool table.bp-multi-table th:not(:first-child):not(:last-child),#bp-college-tool table.bp-multi-table td:not(:first-child):not(:last-child){width:92px}
+    #bp-college-tool th{background:#f4f7f5;text-align:left;color:#33443a;font-size:13px;font-weight:900}
+    #bp-college-tool td{font-size:14px;font-weight:800}
+    #bp-college-tool .bp-row-total{background:#fff8eb;color:#7a4d14;font-weight:900}
+    #bp-college-tool .bp-total-row th,#bp-college-tool .bp-total-row td{border-top:2px solid #176b4f;background:#eaf4f0;color:#103d2d;font-weight:900}
+    #bp-college-tool .bp-bar-labels{display:flex;justify-content:space-between;gap:12px;margin:18px 0 8px;color:#65726b;font-size:13px;font-weight:800}
+    #bp-college-tool .bp-bar{display:flex;height:18px;background:#ecf0ed;overflow:hidden}
+    #bp-college-tool #bpSavedBar{width:0;background:#244f9e}
+    #bp-college-tool #bpNeedBar{width:100%;background:#b7791f}
+    #bp-college-tool .bp-lead-box{margin-top:18px;padding:18px;border:1px solid #d9e1dc;background:#f6f8f5}
+    #bp-college-tool .bp-lead-box h2{margin:0 0 8px;font-size:18px;font-weight:900}
+    #bp-college-tool .bp-lead-box p{margin:0 0 14px;color:#40554b;font-size:14px;line-height:1.5}
+    #bp-college-tool .bp-lead-box .bp-disclaimer{margin-top:14px;font-size:12px;color:#65726b}
+    #bp-college-tool .bp-lead-box .bp-contact{margin-bottom:0;color:#176b4f;font-weight:900}
+    #bp-college-tool .bp-consent{display:flex;grid-template-columns:none;align-items:flex-start;gap:10px;margin-bottom:14px;font-size:13px;line-height:1.4}
+    #bp-college-tool .bp-consent input{width:18px;height:18px;flex:0 0 18px;margin-top:1px}
+    #bp-college-tool .bp-lead-submit,#bp-college-tool .bp-action{min-height:44px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    #bp-college-tool .bp-back{margin:0 0 18px;min-height:42px;border:1px solid #176b4f;background:#fff;color:#176b4f;padding:0 14px;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+    #bp-college-tool .bp-action.secondary{background:#fff;color:#176b4f}
+    #bp-college-tool .bp-lead-status{margin-top:10px;color:#106b4d;font-size:13px;font-weight:800}
+    #bp-college-tool.bp-mode-multiple{width:100%;max-width:100%;overflow-x:hidden}
+    #bp-college-tool.bp-mode-multiple .bp-grid{max-width:100%}
+    #bp-college-tool.bp-mode-multiple .bp-grid>*{min-width:0}
+    #bp-college-tool.bp-mode-multiple .bp-panel{min-width:0;max-width:100%}
+    #bp-college-tool.bp-mode-multiple input,#bp-college-tool.bp-mode-multiple select{min-width:0;max-width:100%}
+    #bp-college-tool.bp-mode-multiple .bp-table-scroll{max-width:100%}
+    @media(max-width:900px){#bp-college-tool .bp-grid{grid-template-columns:1fr}#bp-college-tool .bp-details{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){#bp-college-tool{padding:20px 10px}#bp-college-tool h1{font-size:26px;white-space:normal}#bp-college-tool .bp-fields,#bp-college-tool .bp-results,#bp-college-tool .bp-cards,#bp-college-tool .bp-details{grid-template-columns:1fr}#bp-college-tool .bp-result{min-height:118px}#bp-college-tool .bp-result strong{font-size:32px}#bp-college-tool .bp-back{width:100%;min-height:58px;font-size:18px}}
+    @media(max-width:760px){#bp-college-tool.bp-mode-multiple{width:100%;max-width:100%;padding-left:10px;padding-right:10px}#bp-college-tool.bp-mode-multiple .bp-grid{grid-template-columns:minmax(0,1fr)}#bp-college-tool.bp-mode-multiple .bp-fields,#bp-college-tool.bp-mode-multiple .bp-results,#bp-college-tool.bp-mode-multiple .bp-cards,#bp-college-tool.bp-mode-multiple .bp-details{grid-template-columns:minmax(0,1fr)}#bp-college-tool.bp-mode-multiple .bp-panel{padding:18px}}
+  </style>
+
+  <a class="bp-back" href="../">返回计算器首页</a>
+  <p class="bp-kicker">蓝图-财米自由规划工具</p>
+  <h1>大学费用和储蓄计算</h1>
+  <p class="bp-lede">在同一页计算单个孩子或多个孩子的未来大学费用、年度费用表，以及每月所需储蓄。</p>
+
+  <div class="bp-tabs">
+    <button class="bp-tab active" type="button" data-bp-mode="single">单个孩子版</button>
+    <button class="bp-tab" type="button" data-bp-mode="multiple">多个孩子版</button>
+  </div>
+
+  <div class="bp-grid">
+    <form class="bp-panel" id="bpForm">
+      <div class="bp-heading">
+        <h2>请输入</h2>
+        <button class="bp-reset" type="reset" title="重置计算器" aria-label="重置计算器">&#8634;</button>
+      </div>
+
+      <div id="bpSingleFields">
+        <div class="bp-fields">
+          <label>孩子当前年龄<input id="bpSingleKidAge" type="number" min="0" max="30" value="8"></label>
+          <label>开始上大学年龄<input id="bpSingleCollegeAge" type="number" min="0" max="30" value="18"></label>
+        </div>
+      </div>
+
+      <div id="bpMultiFields" class="bp-hidden">
+        <div class="bp-fields">
+          <label>孩子人数<select id="bpKidCount"><option value="1">1 个孩子</option><option value="2" selected>2 个孩子</option><option value="3">3 个孩子</option><option value="4">4 个孩子</option></select></label>
+          <label>开始上大学年龄<input id="bpMultiCollegeAge" type="number" min="0" max="30" value="18"></label>
+        </div>
+        <div class="bp-fields" id="bpKidAges">
+          <label>孩子 1 当前年龄<input id="bpKidAge1" type="number" min="0" max="30" value="8"></label>
+          <label>孩子 2 当前年龄<input id="bpKidAge2" type="number" min="0" max="30" value="5"></label>
+          <label>孩子 3 当前年龄<input id="bpKidAge3" type="number" min="0" max="30" value="3"></label>
+          <label>孩子 4 当前年龄<input id="bpKidAge4" type="number" min="0" max="30" value="1"></label>
+        </div>
+      </div>
+
+      <div class="bp-fields">
+        <label>大学就读年数<input id="bpCollegeYears" type="number" min="1" max="10" value="4"></label>
+        <label>目前教育储蓄<input id="bpCurrentSavings" type="number" min="0" step="100" value="5000"></label>
+      </div>
+      <label>当前每年大学费用<input id="bpAnnualCost" type="number" min="0" step="500" value="60000"></label>
+      <div class="bp-fields">
+        <label>预期投资回报率<span class="bp-unit"><input id="bpReturnRate" type="number" min="0" max="20" step="0.1" value="8"><span>%</span></span></label>
+        <label>大学费用每年涨幅<span class="bp-unit"><input id="bpInflationRate" type="number" min="0" max="20" step="0.1" value="5"><span>%</span></span></label>
+      </div>
+    </form>
+
+    <section class="bp-panel">
+      <div class="bp-heading">
+        <h2>客户输出</h2>
+        <span class="bp-note" id="bpSummary">单个孩子的结果</span>
+      </div>
+      <div class="bp-results">
+        <article class="bp-result"><span>预计大学总费用</span><strong id="bpTotalCost">$0</strong></article>
+        <article class="bp-result"><span>预计每月需储蓄</span><strong id="bpMonthlySavings">$0</strong></article>
+      </div>
+      <div class="bp-cards">
+        <article class="bp-card"><span>现有储蓄未来价值</span><strong id="bpFutureSavings">$0</strong></article>
+        <article class="bp-card"><span>还需要准备金额</span><strong id="bpShortfall">$0</strong></article>
+      </div>
+      <div class="bp-details">
+        <div class="bp-detail"><span id="bpDetailLabelA">当前年龄</span><strong id="bpDetailValueA">0</strong></div>
+        <div class="bp-detail"><span id="bpDetailLabelB">距离上大学年数</span><strong id="bpDetailValueB">0</strong></div>
+        <div class="bp-detail"><span>预计未来第一年大学费用</span><strong id="bpFirstYearCost">$0</strong></div>
+        <div class="bp-detail"><span>预计每年所需储蓄</span><strong id="bpAnnualSavings">$0</strong></div>
+      </div>
+      <div class="bp-table-wrap" id="bpTableWrap">
+        <div class="bp-heading"><h2>年度费用表</h2><span class="bp-note" id="bpTableCaption">每年大学费用</span></div>
+        <div class="bp-table-scroll"><table><thead id="bpTableHead"></thead><tbody id="bpTableBody"></tbody></table></div>
+      </div>
+      <div class="bp-bar-labels"><span>现有储蓄增长</span><span>剩余资金需求</span></div>
+      <div class="bp-bar"><div id="bpSavedBar"></div><div id="bpNeedBar"></div></div>
+      <div class="bp-lead-box" id="bpLeadBox">
+        <h2>发送完整报告到邮箱</h2>
+        <p>请输入您的邮箱，我们会把这份大学费用规划报告发送给您。</p>
+        <label>邮箱<input id="bpLeadEmail" type="email" autocomplete="email" required></label>
+        <label class="bp-consent"><input id="bpLeadConsent" type="checkbox" required checked><span>我同意接收教育规划相关资讯，并可随时取消订阅。</span></label>
+        <button class="bp-lead-submit" id="bpLeadSubmit" type="button">发送报告到邮箱</button>
+        <div class="bp-lead-status" id="bpLeadStatus" aria-live="polite"></div>
+        <p class="bp-disclaimer">免责声明：本报告仅用于教育和初步规划参考，不构成财务、投资、税务或法律建议。实际大学费用、投资回报和储蓄需求可能因学校、市场和个人情况而变化。</p>
+        <p class="bp-contact">联系方式：info@sandrawangbiz.com ｜ 832-819-5527 ｜ <a href="https://www.freedombyblueprint.com" target="_blank" rel="noopener">www.freedombyblueprint.com</a> ｜ <a href="mailto:info@sandrawangbiz.com?subject=预约免费大学基金咨询">预约免费咨询</a></p>
+        <p><a class="bp-action" href="../financial-aid-survey/">填写大学助学金申请评估表</a></p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      function init(){
+        var root=document.getElementById('bp-college-tool');
+        if(!root) return;
+        var mode='single';
+        var $=function(id){return root.querySelector('#'+id)};
+        var money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+        var whole=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
+        var defaults={singleKidAge:8,singleCollegeAge:18,kidCount:2,kidAges:[8,5,3,1],multiCollegeAge:18,collegeYears:4,currentSavings:5000,annualCost:60000,returnRate:8,inflationRate:5};
+        var leadKey='bpCollegeTuitionLead';
+        var leadCaptureEndpoint='/api/send-report';
+        function savedLead(){return null}
+        function setLeadStatus(message){$('bpLeadStatus').textContent=message||''}
+        function applyLeadState(){}
+        function sendLead(lead){if(!leadCaptureEndpoint){return Promise.resolve({ok:false,message:'尚未设置发送端点。'})}setLeadStatus('正在发送报告...');return fetch(leadCaptureEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},lead,{report:reportText(),reportData:reportData()}))}).then(function(response){return response.json().catch(function(){return{ok:response.ok,message:response.ok?'报告已发送。':'报告暂时无法发送。'}})}).catch(function(){return{ok:false,message:'暂时无法连接发送端点。请将此工具上传到支持 PHP 或 WordPress 的网站后再测试自动发送。'}})}
+        function collectLead(){var email=$('bpLeadEmail');var consent=$('bpLeadConsent');if(!email.value.trim()||!consent.checked){setLeadStatus('请输入邮箱并保留同意接收资讯选项。');return null}if(!email.checkValidity()){setLeadStatus('请输入有效的邮箱地址。');return null}return{email:email.value.trim(),consent:consent.checked,createdAt:new Date().toISOString(),mode:mode}}
+        function tableReportText(){var rows=[].slice.call(root.querySelectorAll('table tr'));return rows.map(function(row){return [].slice.call(row.children).map(function(cell){return cell.textContent.trim()}).join(' | ')}).join('\n')}
+        function tableReportData(){var headers=[].slice.call(root.querySelectorAll('#bpTableHead th')).map(function(cell){return cell.textContent.trim()});var rows=[].slice.call(root.querySelectorAll('#bpTableBody tr')).map(function(row){return [].slice.call(row.children).map(function(cell){return cell.textContent.trim()})});return{headers:headers,rows:rows}}
+        function reportData(){return{mode:mode,modeLabel:mode==='single'?'单个孩子':'多个孩子',email:$('bpLeadEmail').value||'',summary:$('bpSummary').textContent,metrics:[{label:'预计大学总费用',value:$('bpTotalCost').textContent},{label:'预计每月需储蓄',value:$('bpMonthlySavings').textContent},{label:'现有储蓄未来价值',value:$('bpFutureSavings').textContent},{label:'还需要准备金额',value:$('bpShortfall').textContent},{label:$('bpDetailLabelA').textContent||'当前年龄',value:$('bpDetailValueA').textContent},{label:$('bpDetailLabelB').textContent||'距离上大学年数',value:$('bpDetailValueB').textContent},{label:'预计未来第一年大学费用',value:$('bpFirstYearCost').textContent},{label:'预计每年所需储蓄',value:$('bpAnnualSavings').textContent}],table:tableReportData()}}
+        function reportText(){return ['大学费用规划报告','邮箱：'+($('bpLeadEmail').value||''),'模式：'+(mode==='single'?'单个孩子':'多个孩子'),'预计大学总费用：'+$('bpTotalCost').textContent,'预计每月需储蓄：'+$('bpMonthlySavings').textContent,'现有储蓄未来价值：'+$('bpFutureSavings').textContent,'还需要准备金额：'+$('bpShortfall').textContent,'预计未来第一年大学费用：'+$('bpFirstYearCost').textContent,'预计每年所需储蓄：'+$('bpAnnualSavings').textContent,'','年度费用表',tableReportText(),'','免责声明：本报告仅用于教育和初步规划参考，不构成财务、投资、税务或法律建议。实际大学费用、投资回报和储蓄需求可能因学校、市场和个人情况而变化。','','联系方式：info@sandrawangbiz.com ｜ 832-819-5527 ｜ www.freedombyblueprint.com'].join('\n')}
+        function requireLead(){return savedLead()||collectLead()}
+        function num(el,fb){var v=parseFloat(el.value);return Number.isFinite(v)?v:fb}
+        function fv(pv,r,y){return y<=0?pv:pv*Math.pow(1+r,y)}
+        function pmt(r,n,f){if(f<=0)return 0;if(n<=0)return f;if(r===0)return f/n;return f/((Math.pow(1+r,n)-1)/r)}
+        function shared(){return{collegeYears:Math.max(1,Math.round(num($('bpCollegeYears'),defaults.collegeYears))),currentSavings:Math.max(0,num($('bpCurrentSavings'),defaults.currentSavings)),annualCost:Math.max(0,num($('bpAnnualCost'),defaults.annualCost)),returnRate:Math.max(0,num($('bpReturnRate'),defaults.returnRate))/100,inflationRate:Math.max(0,num($('bpInflationRate'),defaults.inflationRate))/100}}
+        function summary(total,future,annual,first){var shortfall=Math.max(0,total-future);var monthly=annual/12;var share=total>0?Math.min(100,(future/total)*100):0;$('bpTotalCost').textContent=money.format(total);$('bpFutureSavings').textContent=money.format(future);$('bpShortfall').textContent=money.format(shortfall);$('bpMonthlySavings').textContent=money.format(monthly);$('bpFirstYearCost').textContent=money.format(first);$('bpAnnualSavings').textContent=money.format(annual);$('bpSavedBar').style.width=share+'%';$('bpNeedBar').style.width=(100-share)+'%'}
+        function single(){root.classList.add('bp-mode-single');root.classList.remove('bp-mode-multiple');var v=shared();var age=Math.max(0,num($('bpSingleKidAge'),defaults.singleKidAge));var collegeAge=Math.max(0,num($('bpSingleCollegeAge'),defaults.singleCollegeAge));var years=Math.max(0,Math.ceil(collegeAge-age));var currentYear=new Date().getFullYear();var rows=[];for(var i=0;i<v.collegeYears;i++){var off=years+i;rows.push({year:currentYear+off,grade:i+1,cost:fv(v.annualCost,v.inflationRate,off)})}var total=rows.reduce(function(s,r){return s+r.cost},0);var future=fv(v.currentSavings,v.returnRate,years);var annual=pmt(v.returnRate,years,Math.max(0,total-future));$('bpSummary').textContent='单个孩子的结果';$('bpDetailLabelA').textContent='当前年龄';$('bpDetailValueA').textContent=age;$('bpDetailLabelB').textContent='距离上大学年数';$('bpDetailValueB').textContent=years;$('bpTableCaption').textContent='每年大学费用';root.querySelector('table').classList.add('bp-single-table');root.querySelector('table').classList.remove('bp-multi-table');$('bpTableHead').innerHTML='<tr><th>年份</th><th>大学年级</th><th>预计费用</th></tr>';$('bpTableBody').innerHTML=rows.map(function(r){return '<tr><th scope="row">'+r.year+'</th><td>第 '+r.grade+' 年</td><td class="bp-row-total">'+money.format(r.cost)+'</td></tr>'}).join('')+'<tr class="bp-total-row"><th scope="row">总费用</th><td>'+rows.length+' 年合计</td><td>'+money.format(total)+'</td></tr>';summary(total,future,annual,rows[0]?rows[0].cost:0)}
+        function activeKids(){var count=Math.min(4,Math.max(1,Math.round(num($('bpKidCount'),defaults.kidCount))));var kids=[];for(var i=0;i<4;i++){var input=$('bpKidAge'+(i+1));var label=input.closest('label');label.style.display=i<count?'grid':'none';input.disabled=i>=count;if(i<count)kids.push({label:'孩子 '+(i+1),age:Math.max(0,num(input,defaults.kidAges[i]))})}return kids}
+        function multiple(){root.classList.add('bp-mode-multiple');root.classList.remove('bp-mode-single');var v=shared();var kids=activeKids();var collegeAge=Math.max(0,num($('bpMultiCollegeAge'),defaults.multiCollegeAge));var currentYear=new Date().getFullYear();var plans=kids.map(function(k){return{label:k.label,age:k.age,start:Math.max(0,Math.ceil(collegeAge-k.age))}});var first=Math.min.apply(null,plans.map(function(k){return k.start}));var last=Math.max.apply(null,plans.map(function(k){return k.start+v.collegeYears-1}));var rows=[];for(var off=first;off<=last;off++){var costs=plans.map(function(k){return off>=k.start&&off<k.start+v.collegeYears?fv(v.annualCost,v.inflationRate,off):0});rows.push({year:currentYear+off,costs:costs,total:costs.reduce(function(s,c){return s+c},0)})}var total=rows.reduce(function(s,r){return s+r.total},0);var future=fv(v.currentSavings,v.returnRate,first);var annual=pmt(v.returnRate,first,Math.max(0,total-future));var kidTotals=kids.map(function(_,i){return rows.reduce(function(s,r){return s+r.costs[i]},0)});$('bpSummary').textContent=kids.length+' 个孩子的结果';$('bpDetailLabelA').textContent='最早上大学';$('bpDetailValueA').textContent=whole.format(first)+' 年后';$('bpDetailLabelB').textContent='最晚毕业年份';$('bpDetailValueB').textContent=currentYear+last;$('bpTableCaption').textContent='含重叠年度总计';root.querySelector('table').classList.remove('bp-single-table');root.querySelector('table').classList.add('bp-multi-table');var headers=['年份'].concat(kids.map(function(k){return k.label}),['年度合计']);$('bpTableHead').innerHTML='<tr>'+headers.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>';$('bpTableBody').innerHTML=rows.map(function(r){return '<tr><th scope="row">'+r.year+'</th>'+r.costs.map(function(c){return '<td>'+(c>0?money.format(c):'-')+'</td>'}).join('')+'<td class="bp-row-total">'+money.format(r.total)+'</td></tr>'}).join('')+'<tr class="bp-total-row"><th scope="row">总费用</th>'+kidTotals.map(function(t){return '<td>'+money.format(t)+'</td>'}).join('')+'<td>'+money.format(total)+'</td></tr>';summary(total,future,annual,rows[0]?rows[0].total:0)}
+        function calc(){mode==='single'?single():multiple()}
+        root.querySelectorAll('[data-bp-mode]').forEach(function(btn){btn.addEventListener('click',function(){mode=btn.dataset.bpMode;root.querySelectorAll('[data-bp-mode]').forEach(function(b){b.classList.toggle('active',b===btn)});$('bpSingleFields').classList.toggle('bp-hidden',mode!=='single');$('bpMultiFields').classList.toggle('bp-hidden',mode!=='multiple');calc()})});
+        $('bpLeadSubmit').addEventListener('click',function(){var lead=collectLead();if(!lead)return;sendLead(lead).then(function(result){setLeadStatus(result.message||'Report request received.')})});
+        $('bpForm').addEventListener('input',calc);$('bpForm').addEventListener('change',calc);$('bpForm').addEventListener('reset',function(){setTimeout(function(){calc()},0)});applyLeadState();calc();
+      }
+      if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init)}else{init()}
+    })();
+  </script>
+</div>
+</html>

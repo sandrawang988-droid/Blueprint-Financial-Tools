@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退休金续航计算器</title>
+<div id="bp-retirement-tool">
+  <style>
+    #bp-retirement-tool{max-width:1080px;margin:0 auto;padding:28px 14px;background:#f6faf8;color:#14231b;font-family:Arial,"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+    #bp-retirement-tool *{box-sizing:border-box}
+    #bp-retirement-tool h1,#bp-retirement-tool h2,#bp-retirement-tool p{margin-top:0}
+    #bp-retirement-tool h1{margin:0 0 10px;font-size:clamp(24px,3vw,30px);line-height:1.18;font-weight:900;color:#111;letter-spacing:0}
+    #bp-retirement-tool .bp-kicker{margin:0 0 8px;color:#106b4d;font-size:13px;font-weight:900;text-transform:uppercase}
+    #bp-retirement-tool .bp-lede{max-width:760px;margin:0 0 22px;color:#40554b;font-size:20px;line-height:1.55;font-weight:800}
+    #bp-retirement-tool .bp-grid{display:grid;grid-template-columns:minmax(290px,390px) minmax(0,1fr);gap:18px;align-items:start}
+    #bp-retirement-tool .bp-panel{min-width:0;background:#fff;border:1px solid #d9e1dc;padding:22px;box-shadow:0 18px 45px rgba(22,33,27,.08)}
+    #bp-retirement-tool .bp-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    #bp-retirement-tool .bp-heading h2{margin:0;font-size:22px;font-weight:900}
+    #bp-retirement-tool .bp-note{color:#65726b;font-size:13px;font-weight:900}
+    #bp-retirement-tool .bp-reset{width:38px;height:38px;border:1px solid #d9e1dc;background:#f8faf8;color:#176b4f;font-size:20px;cursor:pointer}
+    #bp-retirement-tool label{display:grid;gap:9px;margin:0 0 15px;color:#3f4d45;font-size:17px;font-weight:900;line-height:1.25}
+    #bp-retirement-tool input{width:100%;height:58px;border:1px solid #c9d4ce;background:#fbfcfb;color:#14231b;padding:0 15px;font-size:23px;font-weight:800;line-height:1.1}
+    #bp-retirement-tool .bp-unit{display:grid;grid-template-columns:1fr 46px;border:1px solid #c9d4ce;background:#fbfcfb}
+    #bp-retirement-tool .bp-unit input{border:0;background:transparent}
+    #bp-retirement-tool .bp-unit span{display:grid;place-items:center;border-left:1px solid #d7dfda;color:#65726b;font-weight:900}
+    #bp-retirement-tool .bp-fixed{margin:-4px 0 16px;padding:12px 14px;background:#f4f7f5;border-left:5px solid #176b4f;color:#40554b;font-size:15px;font-weight:900}
+    #bp-retirement-tool .bp-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    #bp-retirement-tool .bp-result{min-height:138px;padding:20px;background:#176b4f;color:#fff}
+    #bp-retirement-tool .bp-result:nth-child(2){background:#13838d}
+    #bp-retirement-tool .bp-result span,#bp-retirement-tool .bp-card span{display:block;font-size:16px;font-weight:900;line-height:1.25}
+    #bp-retirement-tool .bp-result strong{display:block;margin-top:12px;font-size:clamp(42px,8vw,64px);line-height:1;overflow-wrap:anywhere}
+    #bp-retirement-tool .bp-status{margin:0 0 14px;padding:18px;border-left:5px solid #b7791f;background:#fff8eb;color:#5f4118;font-size:18px;font-weight:900;line-height:1.55}
+    #bp-retirement-tool .bp-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    #bp-retirement-tool .bp-card{min-height:100px;padding:16px;background:#f6f8f5;border-left:5px solid #244f9e}
+    #bp-retirement-tool .bp-card:nth-child(2){border-left-color:#b7791f}
+    #bp-retirement-tool .bp-card strong{display:block;margin-top:10px;font-size:clamp(26px,5vw,38px);line-height:1.05;overflow-wrap:anywhere}
+    #bp-retirement-tool .bp-chart-wrap{border-top:1px solid #d9e1dc;padding-top:16px}
+    #bp-retirement-tool .bp-chart{width:100%;height:230px;background:#f6f8f5;border:1px solid #d9e1dc;display:block}
+    #bp-retirement-tool .bp-chart-labels{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#65726b;font-size:13px;font-weight:900}
+    #bp-retirement-tool .bp-table-wrap{margin-top:16px;max-height:360px;overflow:auto;border:1px solid #d9e1dc;background:#fff}
+    #bp-retirement-tool .bp-table{width:100%;border-collapse:collapse;color:#40554b;font-size:14px;font-weight:900}
+    #bp-retirement-tool .bp-table th,#bp-retirement-tool .bp-table td{padding:10px;border-bottom:1px solid #d9e1dc;text-align:right;white-space:nowrap}
+    #bp-retirement-tool .bp-table th:first-child,#bp-retirement-tool .bp-table td:first-child{text-align:left}
+    #bp-retirement-tool .bp-table th{position:sticky;top:0;background:#f6f8f5;color:#14231b;z-index:1}
+    #bp-retirement-tool .bp-cta{margin:18px 0 0;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc}
+    #bp-retirement-tool .bp-cta p{margin:0 0 14px;color:#40554b;font-size:17px;font-weight:900;line-height:1.5}
+    #bp-retirement-tool .bp-contact{color:#176b4f;font-size:15px;font-weight:900}
+    #bp-retirement-tool .bp-contact a{color:#176b4f}
+    #bp-retirement-tool .bp-action{min-height:46px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    #bp-retirement-tool .bp-back{margin:0 0 18px;min-height:42px;border:1px solid #176b4f;background:#fff;color:#176b4f;padding:0 14px;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+    #bp-retirement-tool .bp-disclaimer{margin:12px 0 0;color:#65726b;font-size:12px;line-height:1.45}
+    @media(max-width:900px){#bp-retirement-tool .bp-grid{grid-template-columns:1fr}}
+    @media(max-width:560px){#bp-retirement-tool{max-width:94%;padding:24px 0}#bp-retirement-tool .bp-panel{padding:20px}#bp-retirement-tool .bp-results,#bp-retirement-tool .bp-cards{grid-template-columns:1fr}#bp-retirement-tool .bp-result{min-height:124px}#bp-retirement-tool label{font-size:17px}#bp-retirement-tool input{height:60px;font-size:24px}#bp-retirement-tool .bp-action,#bp-retirement-tool .bp-back{width:100%;min-height:58px;font-size:18px}}
+  </style>
+
+  <a class="bp-back" href="../">返回计算器首页</a>
+  <p class="bp-kicker">Freedom by Blueprint Planning Tool</p>
+  <h1>退休金续航计算器</h1>
+  <p class="bp-lede">30 秒快速判断：您的退休资金预计能使用到几岁？</p>
+
+  <div class="bp-grid">
+    <form class="bp-panel" id="bpRetirementForm">
+      <div class="bp-heading">
+        <h2>输入信息</h2>
+        <button class="bp-reset" type="reset" title="重置计算器" aria-label="重置计算器">&#8634;</button>
+      </div>
+
+      <label>当前年龄<input id="bpCurrentAge" type="number" min="18" max="90" value="55"></label>
+      <label>计划退休年龄<input id="bpRetirementAge" type="number" min="40" max="90" value="67"></label>
+      <label>当前退休账户余额<input id="bpCurrentBalance" type="text" inputmode="numeric" value="$400,000"></label>
+      <label>每年继续储蓄金额<input id="bpAnnualSavings" type="text" inputmode="numeric" value="$22,500"></label>
+      <label>退休前预期年化收益率<span class="bp-unit"><input id="bpPreReturn" type="number" min="0" max="20" step="0.1" value="7"><span>%</span></span></label>
+      <label>退休后预期年化收益率<span class="bp-unit"><input id="bpPostReturn" type="number" min="0" max="20" step="0.1" value="5"><span>%</span></span></label>
+      <label>退休后每年支出（Today's $）<input id="bpAnnualSpending" type="text" inputmode="numeric" value="$150,000"></label>
+      <label>夫妻预计每年社保收入（Today's $）<input id="bpSocialSecurity" type="text" inputmode="numeric" value="$75,000"></label>
+      <p class="bp-fixed">通货膨胀率：固定 3%</p>
+    </form>
+
+    <section class="bp-panel">
+      <div class="bp-heading">
+        <h2>测算结果</h2>
+        <span class="bp-note" id="bpSummary">即时估算</span>
+      </div>
+
+      <div class="bp-results">
+        <article class="bp-result"><span>退休资金预计耗尽年龄</span><strong id="bpDepletionAge">--</strong></article>
+        <article class="bp-result"><span>预计可用年数</span><strong id="bpSustainYears">--</strong></article>
+      </div>
+
+      <p class="bp-status" id="bpStatus">请输入资料查看测算结果。</p>
+
+      <div class="bp-cards">
+        <article class="bp-card"><span>退休时预计资产</span><strong id="bpRetirementBalance">$0</strong></article>
+        <article class="bp-card"><span>退休第一年净提款</span><strong id="bpFirstWithdrawal">$0</strong></article>
+      </div>
+
+      <div class="bp-chart-wrap">
+        <div class="bp-heading">
+          <h2>资产变化趋势</h2>
+          <span class="bp-note">退休后投影</span>
+        </div>
+        <svg class="bp-chart" id="bpChart" viewBox="0 0 640 260" role="img" aria-label="退休资产变化趋势"></svg>
+        <div class="bp-chart-labels"><span id="bpChartStart">退休年龄</span><span id="bpChartEnd">耗尽年龄</span></div>
+        <div class="bp-table-wrap">
+          <table class="bp-table" aria-label="逐年退休投影">
+            <thead>
+              <tr><th>年龄</th><th>年度支出</th><th>社保收入</th><th>净提领</th><th>储蓄余额</th></tr>
+            </thead>
+            <tbody id="bpProjectionRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bp-cta">
+        <p>如需获得个性化 CFP 退休规划分析，请预约咨询。</p>
+        <p class="bp-contact">联系方式：info@sandrawangbiz.com ｜ 832-819-5527 ｜ <a href="https://www.freedombyblueprint.com" target="_blank" rel="noopener">www.freedombyblueprint.com</a></p>
+        <a class="bp-action" href="mailto:info@sandrawangbiz.com?subject=预约免费退休规划咨询">预约免费咨询</a>
+      </div>
+      <p class="bp-disclaimer">本工具仅用于快速情景估算，不构成投资、税务或退休规划建议。</p>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      var INFLATION=0.03;
+      var MAX_AGE=120;
+      var $=function(id){return document.getElementById(id)};
+      var inputIds=["bpCurrentAge","bpRetirementAge","bpCurrentBalance","bpAnnualSavings","bpPreReturn","bpPostReturn","bpAnnualSpending","bpSocialSecurity"];
+      var moneyIds=["bpCurrentBalance","bpAnnualSavings","bpAnnualSpending","bpSocialSecurity"];
+
+      function numberValue(id){return Number(String($(id).value).replace(/[^0-9.-]/g,""))||0}
+      function rateValue(id){return (Number($(id).value)||0)/100}
+      function money(n){
+        var sign=n<0?"-":"";
+        n=Math.abs(Math.round(n));
+        return sign+"$"+n.toLocaleString("en-US");
+      }
+      function setMoneyFormat(el){el.value=money(numberValue(el.id))}
+
+      function project(){
+        var currentAge=Math.max(18,numberValue("bpCurrentAge"));
+        var retirementAge=Math.max(currentAge,numberValue("bpRetirementAge"));
+        var balance=Math.max(0,numberValue("bpCurrentBalance"));
+        var savings=Math.max(0,numberValue("bpAnnualSavings"));
+        var preReturn=rateValue("bpPreReturn");
+        var postReturn=rateValue("bpPostReturn");
+        var spending=Math.max(0,numberValue("bpAnnualSpending"));
+        var socialSecurity=Math.max(0,numberValue("bpSocialSecurity"));
+        var yearsToRetire=Math.max(0,retirementAge-currentAge);
+
+        for(var y=0;y<yearsToRetire;y++){
+          balance=balance*(1+preReturn)+savings;
+        }
+
+        var retirementBalance=balance;
+        var rows=[];
+        var depletedAge=null;
+        var lastPositiveAge=retirementAge-1;
+        var currentSpending=spending*Math.pow(1+INFLATION,yearsToRetire);
+        var currentSocialSecurity=socialSecurity*Math.pow(1+INFLATION,yearsToRetire);
+        var firstWithdrawal=Math.max(0,currentSpending-currentSocialSecurity);
+
+        for(var age=retirementAge;age<=MAX_AGE;age++){
+          balance=balance*(1+postReturn);
+          var withdrawal=Math.max(0,currentSpending-currentSocialSecurity);
+          balance=balance-withdrawal;
+          rows.push({age:age,balance:Math.max(0,balance),spending:currentSpending,socialSecurity:currentSocialSecurity,withdrawal:withdrawal});
+
+          if(balance<=0){
+            depletedAge=age;
+            break;
+          }
+
+          lastPositiveAge=age;
+          currentSpending=currentSpending*(1+INFLATION);
+          currentSocialSecurity=currentSocialSecurity*(1+INFLATION);
+        }
+
+        var sustainYears=depletedAge?Math.max(0,depletedAge-retirementAge):Math.max(0,95-retirementAge);
+        return {currentAge:currentAge,retirementAge:retirementAge,retirementBalance:retirementBalance,firstWithdrawal:firstWithdrawal,depletedAge:depletedAge,lastPositiveAge:lastPositiveAge,sustainYears:sustainYears,rows:rows};
+      }
+
+      function drawChart(rows, retirementAge){
+        var svg=$("bpChart");
+        var maxBalance=Math.max(1,rows.reduce(function(max,row){return Math.max(max,row.balance)},0));
+        var width=640,height=260,pad=28;
+        var plotW=width-pad*2,plotH=height-pad*2;
+        var points=rows.map(function(row,index){
+          var x=pad+(rows.length===1?0:(index/(rows.length-1))*plotW);
+          var y=height-pad-(row.balance/maxBalance)*plotH;
+          return x.toFixed(1)+","+y.toFixed(1);
+        }).join(" ");
+        var area=points?pad+","+(height-pad)+" "+points+" "+(width-pad)+","+(height-pad):"";
+        svg.innerHTML=[
+          "<rect x=\"0\" y=\"0\" width=\"640\" height=\"260\" fill=\"#f6f8f5\"></rect>",
+          "<line x1=\"28\" y1=\"232\" x2=\"612\" y2=\"232\" stroke=\"#c9d4ce\" stroke-width=\"2\"></line>",
+          "<line x1=\"28\" y1=\"28\" x2=\"28\" y2=\"232\" stroke=\"#c9d4ce\" stroke-width=\"2\"></line>",
+          area?"<polygon points=\""+area+"\" fill=\"#dceee7\"></polygon>":"",
+          points?"<polyline points=\""+points+"\" fill=\"none\" stroke=\"#176b4f\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></polyline>":"",
+          "<text x=\"34\" y=\"44\" fill=\"#65726b\" font-size=\"18\" font-weight=\"700\">"+money(maxBalance)+"</text>",
+          "<text x=\"34\" y=\"224\" fill=\"#65726b\" font-size=\"18\" font-weight=\"700\">$0</text>"
+        ].join("");
+        $("bpChartStart").textContent=retirementAge+" 岁";
+        $("bpChartEnd").textContent=rows.length?rows[rows.length-1].age+" 岁":"--";
+      }
+
+      function renderProjectionTable(rows){
+        $("bpProjectionRows").innerHTML=rows.map(function(row){
+          return "<tr><td>"+row.age+" 岁</td><td>"+money(row.spending)+"</td><td>"+money(row.socialSecurity)+"</td><td>"+money(row.withdrawal)+"</td><td>"+money(row.balance)+"</td></tr>";
+        }).join("");
+      }
+
+      function render(){
+        var result=project();
+        $("bpRetirementBalance").textContent=money(result.retirementBalance);
+        $("bpFirstWithdrawal").textContent=money(result.firstWithdrawal);
+        $("bpSummary").textContent=result.retirementAge+" 岁退休";
+
+        if(result.depletedAge&&result.depletedAge<=95){
+          $("bpDepletionAge").textContent=result.depletedAge+" 岁";
+          $("bpSustainYears").textContent=result.sustainYears+" 年";
+          $("bpStatus").textContent="按照当前假设，您的退休资金预计可使用至"+result.depletedAge+"岁。";
+        }else{
+          $("bpDepletionAge").textContent="95+ 岁";
+          $("bpSustainYears").textContent=Math.max(0,95-result.retirementAge)+"+ 年";
+          $("bpStatus").textContent="恭喜，按照当前假设，您的退休资金有较大概率支撑终身退休生活。";
+        }
+
+        drawChart(result.rows,result.retirementAge);
+        renderProjectionTable(result.rows);
+      }
+
+      inputIds.forEach(function(id){$(id).addEventListener("input",render)});
+      moneyIds.forEach(function(id){
+        $(id).addEventListener("blur",function(){setMoneyFormat($(id));render()});
+      });
+      $("bpRetirementForm").addEventListener("reset",function(){
+        setTimeout(function(){moneyIds.forEach(function(id){setMoneyFormat($(id))});render()},0);
+      });
+      moneyIds.forEach(function(id){setMoneyFormat($(id))});
+      render();
+    })();
+  </script>
+</div>
+</html>

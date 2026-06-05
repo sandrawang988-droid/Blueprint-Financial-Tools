@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint Financial Planning Calculators</title>
+<main class="bp-hub">
+  <style>
+    .bp-hub{min-height:100vh;margin:0;padding:28px 16px 36px;background:#f6faf8;color:#14231b;font-family:Arial,system-ui,sans-serif}
+    .bp-hub *{box-sizing:border-box}
+    .bp-wrap{width:min(1040px,100%);margin:0 auto}
+    .bp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:28px}
+    .bp-kicker{margin:0 0 8px;color:#106b4d;font-size:13px;font-weight:900;text-transform:uppercase}
+    h1{margin:0 0 12px;font-size:clamp(24px,3vw,30px);line-height:1.16;font-weight:900;letter-spacing:0;color:#111}
+    .bp-lede{max-width:760px;margin:0;color:#40554b;font-size:20px;line-height:1.55;font-weight:800}
+    .bp-lang{min-height:42px;border:1px solid #176b4f;background:#fff;color:#176b4f;padding:0 14px;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+    .bp-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:26px}
+    .bp-card{min-height:310px;background:#fff;border:1px solid #d9e1dc;padding:24px;box-shadow:0 18px 45px rgba(22,33,27,.08);display:flex;flex-direction:column;justify-content:space-between}
+    .bp-number{width:42px;height:42px;display:grid;place-items:center;background:#176b4f;color:#fff;font-weight:900;margin-bottom:20px}
+    .bp-card h2{margin:0 0 12px;font-size:20px;line-height:1.2;font-weight:900;color:#111}
+    .bp-card p{margin:0;color:#40554b;font-size:17px;line-height:1.55;font-weight:800}
+    .bp-action{margin-top:22px;min-height:50px;border:1px solid #176b4f;background:#176b4f;color:#fff!important;padding:0 18px;text-decoration:none;font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+    .bp-card:nth-child(2) .bp-number{background:#13838d}
+    .bp-card:nth-child(2) .bp-action{background:#13838d;border-color:#13838d}
+    .bp-card:nth-child(3) .bp-number{background:#244f9e}
+    .bp-card:nth-child(3) .bp-action{background:#244f9e;border-color:#244f9e}
+    .bp-card:nth-child(4) .bp-number{background:#8a4f14}
+    .bp-card:nth-child(4) .bp-action{background:#8a4f14;border-color:#8a4f14}
+    .bp-card.is-coming{background:#f6f8f5;box-shadow:none}
+    .bp-card.is-coming .bp-number{background:#b7791f}
+    .bp-card.is-coming .bp-action{background:#fff;color:#176b4f!important}
+    .bp-contact{margin-top:22px;padding:18px;background:#fff;border:1px solid #d9e1dc;color:#40554b;font-size:15px;font-weight:900;line-height:1.5}
+    .bp-contact p{margin:0 0 14px}
+    .bp-contact a{color:#176b4f}
+    .bp-contact .bp-action{display:inline-flex;color:#fff!important;min-width:190px;text-align:center}
+    @media(max-width:760px){.bp-top{display:block}.bp-lang{margin-top:18px}h1{font-size:26px}.bp-lede{font-size:17px}.bp-list{grid-template-columns:1fr}.bp-card{min-height:240px}.bp-action{width:100%;min-height:58px;font-size:15px}}
+  </style>
+  <div class="bp-wrap">
+    <div class="bp-top">
+      <div>
+        <p class="bp-kicker">Freedom by Blueprint Planning Tools</p>
+        <h1>Blueprint Financial Planning Calculators</h1>
+        <p class="bp-lede">Explore practical financial planning calculators designed to help you understand your progress toward education, retirement, and other important goals.</p>
+      </div>
+      <a class="bp-lang" href="../zh/">中文</a>
+    </div>
+
+    <section class="bp-list" aria-label="Financial calculator list">
+      <article class="bp-card">
+        <div>
+          <div class="bp-number">1</div>
+          <h2>College Tuition Calculator</h2>
+          <p>Estimate future college costs for one child or multiple children, then see the monthly savings needed to prepare.</p>
+        </div>
+        <a class="bp-action" href="college/">Open College Tuition Calculator</a>
+      </article>
+
+      <article class="bp-card">
+        <div>
+          <div class="bp-number">2</div>
+          <h2>Retirement Longevity Calculator</h2>
+          <p>Estimate how long retirement savings may last based on age, retirement timing, account balance, spending, and income.</p>
+        </div>
+        <a class="bp-action" href="retire-longevity/">Open Retirement Longevity Calculator</a>
+      </article>
+
+      <article class="bp-card">
+        <div>
+          <div class="bp-number">3</div>
+          <h2>Retirement Gap Calculator</h2>
+          <p>Compare target retirement spending with expected income, then estimate the portfolio needed to cover any annual gap.</p>
+        </div>
+        <a class="bp-action" href="retire-income-gap/">Open Retirement Gap Calculator</a>
+      </article>
+
+      <article class="bp-card">
+        <div>
+          <div class="bp-number">4</div>
+          <h2>RMD Calculator</h2>
+          <p>Estimate a required minimum distribution from a traditional IRA or retirement plan account using IRS life expectancy factors.</p>
+        </div>
+        <a class="bp-action" href="rmd/">Open RMD Calculator</a>
+      </article>
+
+      <article class="bp-card is-coming">
+        <div>
+          <div class="bp-number">+</div>
+          <h2>More Calculators Coming</h2>
+          <p>Future tax, insurance, investment, cash flow, or planning calculators can be added here as new tools.</p>
+        </div>
+        <a class="bp-action" href="mailto:info@sandrawangbiz.com?subject=New Financial Planning Calculator">Suggest a new calculator</a>
+      </article>
+    </section>
+
+    <div class="bp-contact">
+      <p>Contact: info@sandrawangbiz.com | 832-819-5527 | <a href="https://www.freedombyblueprint.com" target="_blank" rel="noopener">www.freedombyblueprint.com</a></p>
+      <a class="bp-action" href="mailto:info@sandrawangbiz.com?subject=Free Financial Planning Consultation">Schedule a free consultation</a>
+    </div>
+  </div>
+</main>
+</html>

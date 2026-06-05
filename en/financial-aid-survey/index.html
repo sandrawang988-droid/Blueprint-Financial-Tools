@@ -1,0 +1,149 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Financial Aid Assessment</title>
+<div id="fbp-aid-survey" style="max-width:980px;margin:0 auto;padding:32px 16px;background:#f6faf8;color:#14231b;font-family:Arial,sans-serif;">
+  <style>
+    #fbp-aid-survey *{box-sizing:border-box}
+    #fbp-aid-survey h1,#fbp-aid-survey h2,#fbp-aid-survey p{margin-top:0}
+    #fbp-aid-survey h1{margin:0 0 10px;font-size:clamp(24px,3vw,30px);line-height:1.12;font-weight:900;color:#111}
+    #fbp-aid-survey .kicker{margin:0 0 8px;color:#106b4d;font-size:13px;font-weight:900;text-transform:uppercase}
+    #fbp-aid-survey .lede{max-width:760px;margin:0 0 22px;color:#40554b;font-size:16px;line-height:1.6}
+    #fbp-aid-survey form{background:#fff;border:1px solid #d9e1dc;box-shadow:0 18px 45px rgba(22,33,27,.08)}
+    #fbp-aid-survey section{padding:22px;border-bottom:1px solid #d9e1dc}
+    #fbp-aid-survey h2{font-size:19px;margin:0 0 16px}
+    #fbp-aid-survey .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    #fbp-aid-survey label{display:grid;gap:7px;margin:0 0 16px;color:#3f4d45;font-size:14px;font-weight:800}
+    #fbp-aid-survey input,#fbp-aid-survey select,#fbp-aid-survey textarea{width:100%;border:1px solid #c9d4ce;background:#fbfcfb;color:#14231b;padding:11px 12px;font-size:15px;font-family:inherit}
+    #fbp-aid-survey input,#fbp-aid-survey select{height:44px}
+    #fbp-aid-survey textarea{min-height:92px;resize:vertical}
+    #fbp-aid-survey .money-stepper{display:grid;grid-template-columns:44px 1fr 44px;border:1px solid #c9d4ce;background:#fbfcfb}
+    #fbp-aid-survey .money-stepper input{border:0;text-align:center;background:transparent}
+    #fbp-aid-survey .money-stepper button{min-height:44px;border:0;background:#f4f7f5;color:#176b4f;font-size:20px;font-weight:900;cursor:pointer}
+    #fbp-aid-survey .consent{display:flex;gap:10px;align-items:flex-start}
+    #fbp-aid-survey .consent input{width:18px;height:18px;flex:0 0 18px;margin-top:1px}
+    #fbp-aid-survey fieldset{border:0;margin:0 0 16px;padding:0}
+    #fbp-aid-survey legend{margin:0 0 10px;color:#3f4d45;font-size:14px;font-weight:800}
+    #fbp-aid-survey .choice-list{display:grid;gap:10px}
+    #fbp-aid-survey .choice{display:flex;align-items:flex-start;gap:10px;margin:0;font-weight:700}
+    #fbp-aid-survey .choice input{width:18px;height:18px;flex:0 0 18px;margin-top:1px}
+    #fbp-aid-survey .actions{display:flex;flex-wrap:wrap;gap:10px;padding:22px}
+    #fbp-aid-survey button,#fbp-aid-survey .link-button{min-height:44px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    #fbp-aid-survey .secondary{background:#fff;color:#176b4f}
+    #fbp-aid-survey .status{padding:0 22px 22px;color:#106b4d;font-size:14px;font-weight:800}
+    #fbp-aid-survey .disclaimer{font-size:12px;color:#65726b;line-height:1.5}
+    @media(max-width:680px){#fbp-aid-survey{padding:20px 10px}#fbp-aid-survey .grid{grid-template-columns:1fr}}
+  </style>
+
+  <p class="kicker">Freedom by Blueprint</p>
+  <h1>College Financial Aid Assessment</h1>
+  <p class="lede">Complete this evaluation form to help us better understand your family's college financial aid planning needs.</p>
+
+  <form id="aidSurvey">
+    <section>
+      <h2>Parent and Student</h2>
+      <div class="grid">
+        <label>Parent email<input name="Parent email" type="email" required></label>
+        <label>State<input name="State" required></label>
+        <label>Household size<input name="Household size" type="number" min="1" max="12" required></label>
+        <label>Parent age<input name="Parent age" type="number" min="18" max="100" required></label>
+        <label>Student grade<select name="Student grade"><option>9th grade</option><option>10th grade</option><option>11th grade</option><option selected>12th grade</option><option>College student</option><option>Other</option></select></label>
+        <label>Student citizenship status<select name="Citizenship status"><option>U.S. citizen</option><option>Eligible non-citizen</option><option>International student</option><option>Not sure</option></select></label>
+        <label>Planned college entry year<input name="Planned college entry year" type="number" min="2026" max="2045" required></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Family Income / Asset Snapshot</h2>
+      <div class="grid">
+        <label>Parent marital status<select name="Parent marital status"><option>Married</option><option>Single</option><option>Divorced or separated</option><option>Widowed</option><option>Other</option></select></label>
+        <label>Household annual income before tax<span class="money-stepper"><button type="button" data-income-step="-10000" aria-label="Decrease household income">-</button><input id="householdIncomeDisplay" value="$100,000" inputmode="numeric" required><button type="button" data-income-step="10000" aria-label="Increase household income">+</button></span><input id="householdIncomeValue" name="Household annual income before tax" type="hidden" value="100000"></label>
+        <label>Parent employment status<select name="Parent employment status"><option>Both parents work full time</option><option>One parent works full time</option><option>Part-time / self-employed / business owner</option><option>Retired</option><option>Other</option></select></label>
+        <label>Number of children in college at the same time<input name="Children in college" type="number" min="0" value="1"></label>
+        <label>Do you own a business, investment farm, or fishery?<select name="Business or farm ownership"><option>No</option><option>Yes</option><option>Not sure</option></select></label>
+        <label>Primary home equity<input name="Primary home equity" type="number" min="0" step="1000" placeholder="Home value minus mortgage"></label>
+        <label>Rental property equity<input name="Rental property equity" type="number" min="0" step="1000" placeholder="Property value minus mortgage"></label>
+        <label>Non-retirement savings/investments<input name="Non-retirement savings and investments" type="number" min="0" step="1000" placeholder="Bank accounts, CDs, brokerage accounts"></label>
+        <label>529 plan or other education savings<input name="529 or education savings" type="number" min="0" step="1000"></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Help Needed</h2>
+      <div class="grid">
+        <label>Have you completed FAFSA/CSS Profile before?<select name="FAFSA CSS Profile experience"><option>No</option><option>Yes</option><option>Not sure</option></select></label>
+      </div>
+      <label>Schools considered to apply<textarea name="Schools considered to apply" placeholder="List any colleges or universities the student is considering."></textarea></label>
+      <fieldset>
+        <legend>Main consultation topics? (Select all that apply)</legend>
+        <div class="choice-list">
+          <label class="choice"><input type="checkbox" name="Main consultation topics" value="Understand FAFSA eligibility">Understand FAFSA eligibility</label>
+          <label class="choice"><input type="checkbox" name="Main consultation topics" value="Determine whether CSS Profile is needed">Determine whether CSS Profile is needed</label>
+          <label class="choice"><input type="checkbox" name="Main consultation topics" value="Learn how to maximize aid and reduce college cost">Learn how to maximize aid and reduce college cost</label>
+          <label class="choice"><input type="checkbox" name="Main consultation topics" value="Get guidance on completing applications">Get guidance on completing applications</label>
+          <label class="choice"><input type="checkbox" name="Main consultation topics" value="Other">Other</label>
+        </div>
+      </fieldset>
+      <label>Preferred contact method<input name="Preferred contact method" placeholder="Phone, text, WhatsApp, WeChat, email" required></label>
+      <label class="consent"><input name="Consent" type="checkbox" required checked><span>I agree to receive educational planning resources and understand I can unsubscribe anytime.</span></label>
+      <p class="disclaimer">Disclaimer: This assessment is for educational and consultation preparation purposes only. It is not financial, tax, legal, or official financial aid advice.</p>
+    </section>
+
+      <div class="actions">
+      <button type="submit">Submit Assessment</button>
+      <a class="link-button secondary" href="../college/">Back to Calculator</a>
+    </div>
+    <div class="status" id="surveyStatus" aria-live="polite"></div>
+  </form>
+
+  <script>
+    (function(){
+      var form=document.getElementById('aidSurvey');
+      var status=document.getElementById('surveyStatus');
+      function setStatus(message){status.textContent=message||''}
+      var incomeDisplay=document.getElementById('householdIncomeDisplay');
+      var incomeValue=document.getElementById('householdIncomeValue');
+      var currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+      function incomeNumber(){
+        var value=parseInt(String(incomeDisplay.value||'').replace(/[^0-9]/g,''),10);
+        return Number.isFinite(value)?value:0;
+      }
+      function setIncome(value){
+        var clean=Math.max(0,Math.round(value/10000)*10000);
+        incomeValue.value=String(clean);
+        incomeDisplay.value=currency.format(clean);
+      }
+      function collect(){
+        var data={};
+        Array.prototype.slice.call(form.elements).forEach(function(el){
+          if(!el.name)return;
+          if(el.type==='checkbox'){
+            if(el.name==='Consent'){data[el.name]=el.checked;return}
+            if(!data[el.name])data[el.name]=[];
+            if(el.checked)data[el.name].push(el.value);
+            return;
+          }
+          data[el.name]=el.value.trim();
+        });
+        return data;
+      }
+      form.addEventListener('submit',function(event){
+        event.preventDefault();
+        if(!form.reportValidity())return;
+        var data=collect();
+        if(location.protocol==='file:'){
+          setStatus('Local preview cannot submit to the Vercel API. Please test this form on the deployed Vercel URL.');
+          return;
+        }
+        setStatus('Sending assessment...');
+        fetch('/api/send-survey-en',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({createdAt:new Date().toISOString(),data:data})})
+          .then(function(response){return response.json().catch(function(){return{ok:response.ok,message:response.ok?'Assessment sent.':'Assessment could not be sent.'}})})
+          .then(function(result){setStatus(result.message||'Assessment received.')})
+          .catch(function(){setStatus('Could not connect to the email service. Please try again from the deployed Vercel page.')});
+      });
+      Array.prototype.slice.call(document.querySelectorAll('[data-income-step]')).forEach(function(button){
+        button.addEventListener('click',function(){setIncome(incomeNumber()+parseInt(button.getAttribute('data-income-step'),10))});
+      });
+      incomeDisplay.addEventListener('blur',function(){setIncome(incomeNumber())});
+    })();
+  </script>
+</div>
