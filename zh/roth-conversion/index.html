@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roth 转换计算器</title>
+<div id="bp-roth-tool">
+  <style>
+    #bp-roth-tool{max-width:1080px;margin:0 auto;padding:28px 14px;background:#f7faf8;color:#14231b;font-family:Arial,"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+    #bp-roth-tool *{box-sizing:border-box}
+    #bp-roth-tool h1,#bp-roth-tool h2,#bp-roth-tool h3,#bp-roth-tool p{margin-top:0}
+    #bp-roth-tool h1{margin:0 0 10px;font-size:clamp(24px,3vw,30px);line-height:1.18;font-weight:900;color:#111;letter-spacing:0}
+    #bp-roth-tool .bp-kicker{margin:0 0 8px;color:#106b4d;font-size:13px;font-weight:900;text-transform:uppercase}
+    #bp-roth-tool .bp-lede{max-width:820px;margin:0 0 22px;color:#40554b;font-size:20px;line-height:1.55;font-weight:800}
+    #bp-roth-tool .bp-grid{display:grid;grid-template-columns:minmax(290px,390px) minmax(0,1fr);gap:18px;align-items:start}
+    #bp-roth-tool .bp-panel{min-width:0;background:#fff;border:1px solid #d9e1dc;padding:22px;box-shadow:0 18px 45px rgba(22,33,27,.08)}
+    #bp-roth-tool .bp-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    #bp-roth-tool .bp-heading h2{margin:0;font-size:22px;font-weight:900}
+    #bp-roth-tool .bp-note{color:#65726b;font-size:13px;font-weight:900}
+    #bp-roth-tool .bp-reset{width:38px;height:38px;border:1px solid #d9e1dc;background:#f8faf8;color:#176b4f;font-size:20px;cursor:pointer}
+    #bp-roth-tool label{display:grid;gap:9px;margin:0 0 15px;color:#3f4d45;font-size:17px;font-weight:900;line-height:1.25}
+    #bp-roth-tool input,#bp-roth-tool select{width:100%;height:58px;border:1px solid #c9d4ce;background:#fbfcfb;color:#14231b;padding:0 15px;font-size:21px;font-weight:800;line-height:1.1}
+    #bp-roth-tool select{appearance:auto}
+    #bp-roth-tool .bp-help{margin:-5px 0 15px;color:#65726b;font-size:13px;font-weight:800;line-height:1.45}
+    #bp-roth-tool .bp-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+    #bp-roth-tool .bp-result-main{min-height:118px;padding:20px;background:#f6f8f5;border-left:5px solid #176b4f;color:#14231b}
+    #bp-roth-tool .bp-result-main.is-summary{grid-column:1/-1;background:#fff1f0;border-left-color:#b42318;color:#8f1d14}
+    #bp-roth-tool .bp-result-main.is-warning{background:#f6f8f5;border-left-color:#176b4f;color:#14231b}
+    #bp-roth-tool .bp-result-main span{display:block;font-size:16px;font-weight:900;line-height:1.25}
+    #bp-roth-tool .bp-result-main strong{display:block;margin-top:12px;font-size:clamp(28px,5vw,42px);line-height:1.02;overflow-wrap:anywhere}
+    #bp-roth-tool .bp-result-main small{display:block;margin-top:10px;font-size:12px;line-height:1.35;font-weight:900;color:inherit}
+    #bp-roth-tool .bp-status{margin:0 0 14px;padding:18px;border-left:5px solid #6f4aa8;background:#f5f0fb;color:#3d2761;font-size:18px;font-weight:900;line-height:1.55}
+    #bp-roth-tool .bp-table{width:100%;border-collapse:collapse;margin-top:10px;color:#40554b;font-size:15px;font-weight:900}
+    #bp-roth-tool .bp-table th,#bp-roth-tool .bp-table td{padding:10px;border-bottom:1px solid #d9e1dc;text-align:left;vertical-align:top}
+    #bp-roth-tool .bp-table th{color:#14231b;background:#f6f8f5;width:42%}
+    #bp-roth-tool .bp-table-wrap{margin-top:16px;overflow:auto;border:1px solid #d9e1dc;background:#fff}
+    #bp-roth-tool .bp-table-wrap .bp-table{margin-top:0;min-width:680px}
+    #bp-roth-tool .bp-table-wrap th,#bp-roth-tool .bp-table-wrap td{text-align:right;white-space:nowrap}
+    #bp-roth-tool .bp-table-wrap th:first-child,#bp-roth-tool .bp-table-wrap td:first-child{text-align:left}
+    #bp-roth-tool .bp-cta{margin:18px 0 0;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc}
+    #bp-roth-tool .bp-cta p{margin:0 0 14px;color:#40554b;font-size:17px;font-weight:900;line-height:1.5}
+    #bp-roth-tool .bp-contact{color:#176b4f;font-size:15px;font-weight:900}
+    #bp-roth-tool .bp-contact a{color:#176b4f}
+    #bp-roth-tool .bp-action{min-height:46px;border:1px solid #176b4f;background:#176b4f;color:#fff;padding:0 16px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    #bp-roth-tool .bp-back{margin:0 0 18px;min-height:42px;border:1px solid #176b4f;background:#fff;color:#176b4f;padding:0 14px;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+    #bp-roth-tool .bp-disclaimer{margin:12px 0 0;color:#65726b;font-size:12px;line-height:1.45}
+    @media(max-width:900px){#bp-roth-tool .bp-grid{grid-template-columns:1fr}}
+    @media(max-width:700px){#bp-roth-tool .bp-result-grid{grid-template-columns:1fr}#bp-roth-tool .bp-result-main.is-summary{grid-column:auto}}
+    @media(max-width:560px){#bp-roth-tool{max-width:94%;padding:24px 0}#bp-roth-tool .bp-panel{padding:20px}#bp-roth-tool label{font-size:17px}#bp-roth-tool input,#bp-roth-tool select{height:60px;font-size:20px}#bp-roth-tool .bp-action,#bp-roth-tool .bp-back{width:100%;min-height:58px;font-size:18px}#bp-roth-tool .bp-table{font-size:13px}}
+  </style>
+
+  <a class="bp-back" href="../">返回计算器首页</a>
+  <p class="bp-kicker">Freedom by Blueprint Planning Tool</p>
+  <h1>Roth 转换计算器</h1>
+  <p class="bp-lede">输入当前收入、年龄、报税身份，以及想要填满的 2026 联邦所得税税率档和 Medicare IRMAA 档，估算 Roth 转换空间。</p>
+
+  <div class="bp-grid">
+    <form class="bp-panel" id="bpRothForm">
+      <div class="bp-heading">
+        <h2>输入信息</h2>
+        <button class="bp-reset" type="reset" title="重置计算器" aria-label="重置计算器">&#8634;</button>
+      </div>
+      <label>报税身份<select id="bpFilingStatus">
+        <option value="single">单身申报</option>
+        <option value="married" selected>夫妻联合申报</option>
+        <option value="mfs">夫妻分开申报</option>
+        <option value="head">户主申报</option>
+      </select></label>
+      <label>当前年龄<input id="bpCurrentAge" type="number" min="18" max="110" value="63"></label>
+      <label>转换前当前年收入<input id="bpCurrentIncome" type="text" inputmode="numeric" value="$90,000"></label>
+      <label>逐项扣除或标准扣除总额<input id="bpDeductionTotal" type="text" inputmode="numeric" value="$32,200"></label>
+      <p class="bp-help">联邦所得税税率档使用扣除后的收入。IRMAA 表仅用于 Medicare 保费规划，因为 Medicare 有两年收入回看期，通常从 63 岁开始才最有参考意义。</p>
+      <label>想要填满的联邦所得税税率档<select id="bpTaxBracket">
+        <option value="12">填满 12% 联邦所得税税率档</option>
+        <option value="22" selected>填满 22% 联邦所得税税率档</option>
+        <option value="24">填满 24% 联邦所得税税率档</option>
+        <option value="32">填满 32% 联邦所得税税率档</option>
+        <option value="35">填满 35% 联邦所得税税率档</option>
+        <option value="37">不设置联邦所得税税率档上限</option>
+      </select></label>
+      <label>仅用于 Medicare 保费的 IRMAA 表<select id="bpIrmaaBracket">
+        <option value="0">保持在第一档 IRMAA Medicare 保费线以下</option>
+        <option value="1" selected>保持在第一档 IRMAA Medicare 保费档内</option>
+        <option value="2">保持在第二档 IRMAA Medicare 保费档内</option>
+        <option value="3">保持在第三档 IRMAA Medicare 保费档内</option>
+        <option value="4">保持在第四档 IRMAA Medicare 保费档内</option>
+        <option value="5">不设置 IRMAA Medicare 保费上限</option>
+      </select></label>
+    </form>
+
+    <section class="bp-panel">
+      <div class="bp-heading">
+        <h2>测算结果</h2>
+        <span class="bp-note" id="bpSummary">2026 估算</span>
+      </div>
+      <div class="bp-result-grid">
+        <article class="bp-result-main"><span>距离所选联邦税上限还可转换</span><strong id="bpTaxRoom">$0</strong><small id="bpTaxRoomNote">联邦税上限减去当前 taxable income。</small></article>
+        <article class="bp-result-main is-warning"><span>距离所选 IRMAA 上限还可转换</span><strong id="bpIrmaaRoom">$0</strong><small id="bpIrmaaRoomNote">Medicare 保费上限减去当前 MAGI 类收入。</small></article>
+        <article class="bp-result-main is-summary"><span>建议最高 Roth 转换额</span><strong id="bpConversionRoom">$0</strong><small id="bpConversionNote">取所选联邦所得税上限和 Medicare 保费上限中较小的一个。</small></article>
+      </div>
+      <p class="bp-status" id="bpStatus">请输入资料查看测算结果。</p>
+      <table class="bp-table" aria-label="结果说明">
+        <tbody>
+          <tr><th>如何理解结果</th><td id="bpResultExplain">建议最高转换额取较小的上限，因为 Roth 转换会同时增加联邦所得税 taxable income 和 Medicare IRMAA 使用的 MAGI。</td></tr>
+        </tbody>
+      </table>
+      <h3>规划摘要</h3>
+      <table class="bp-table" aria-label="Roth 转换规划摘要">
+        <tbody>
+          <tr><th>当前收入</th><td id="bpIncomeOut">$0</td></tr>
+          <tr><th>税率档使用的扣除额</th><td id="bpDeductionOut">$0</td></tr>
+          <tr><th>转换前预估 taxable income</th><td id="bpTaxableIncomeOut">$0</td></tr>
+          <tr><th>选择的联邦所得税上限</th><td id="bpTaxLimitOut">--</td></tr>
+          <tr><th>联邦上限计算</th><td id="bpTaxFormulaOut">--</td></tr>
+          <tr><th>选择的 IRMAA Medicare 保费上限</th><td id="bpIrmaaLimitOut">--</td></tr>
+          <tr><th>IRMAA 上限计算</th><td id="bpIrmaaFormulaOut">--</td></tr>
+          <tr><th>限制转换空间的因素</th><td id="bpBindingOut">--</td></tr>
+        </tbody>
+      </table>
+      <h3>2026 联邦所得税税率档上限</h3>
+      <div class="bp-table-wrap">
+        <table class="bp-table" aria-label="2026 联邦所得税税率档上限">
+          <thead><tr><th>联邦所得税税率档</th><th>当前报税身份的 taxable income 上限</th></tr></thead>
+          <tbody id="bpTaxRows"></tbody>
+        </table>
+      </div>
+      <h3>2026 IRMAA Medicare 保费档上限</h3>
+      <div class="bp-table-wrap">
+        <table class="bp-table" aria-label="2026 IRMAA Medicare 保费档上限">
+          <thead><tr><th>IRMAA Medicare 保费档</th><th>当前报税身份的 MAGI 上限</th></tr></thead>
+          <tbody id="bpIrmaaRows"></tbody>
+        </table>
+      </div>
+      <div class="bp-cta">
+        <p>Roth 转换可能影响联邦所得税、Medicare 保费、Social Security 课税和未来 RMD。如需个性化 CFP 规划分析，请预约咨询。</p>
+        <p class="bp-contact">联系方式：info@sandrawangbiz.com ｜ 832-819-5527 ｜ <a href="https://www.freedombyblueprint.com" target="_blank" rel="noopener">www.freedombyblueprint.com</a></p>
+        <a class="bp-action" href="mailto:info@sandrawangbiz.com?subject=预约 Roth 转换规划咨询">预约免费咨询</a>
+      </div>
+      <p class="bp-disclaimer">本工具仅用于教育性估算，不构成税务、法律、投资、Medicare 或退休规划建议。2026 联邦税率档为 taxable income 门槛；2026 IRMAA 为 Medicare 保费附加费 MAGI 门槛，通常有两年收入回看期。</p>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      var taxBrackets={
+        single:{label:"单身申报",tops:{10:12400,12:50400,22:105700,24:201775,32:256225,35:640600,37:Infinity}},
+        married:{label:"夫妻联合申报",tops:{10:24800,12:100800,22:211400,24:403550,32:512450,35:768700,37:Infinity}},
+        mfs:{label:"夫妻分开申报",tops:{10:12400,12:50400,22:105700,24:201775,32:256225,35:384350,37:Infinity}},
+        head:{label:"户主申报",tops:{10:17700,12:67450,22:103700,24:201775,32:256200,35:640600,37:Infinity}}
+      };
+      var standardDeductions={single:16100,married:32200,mfs:16100,head:24150};
+      var irmaaBrackets={
+        single:{label:"单身申报",tops:{0:109000,1:137000,2:171000,3:205000,4:500000,5:Infinity}},
+        married:{label:"夫妻联合申报",tops:{0:218000,1:274000,2:342000,3:410000,4:750000,5:Infinity}},
+        mfs:{label:"夫妻分开申报",tops:{0:109000,1:391000,2:391000,3:391000,4:391000,5:Infinity}},
+        head:{label:"户主申报",tops:{0:109000,1:137000,2:171000,3:205000,4:500000,5:Infinity}}
+      };
+      var bracketLabels={0:"第一档 IRMAA Medicare 保费线以下",1:"第一档 IRMAA Medicare 保费档",2:"第二档 IRMAA Medicare 保费档",3:"第三档 IRMAA Medicare 保费档",4:"第四档 IRMAA Medicare 保费档",5:"不设置 IRMAA Medicare 保费上限"};
+      var $=function(id){return document.getElementById(id)};
+      var inputIds=["bpFilingStatus","bpCurrentAge","bpCurrentIncome","bpDeductionTotal","bpTaxBracket","bpIrmaaBracket"];
+      function numberValue(id){return Number(String($(id).value).replace(/[^0-9.-]/g,""))||0}
+      function money(n){if(!isFinite(n)){return "无上限"}var sign=n<0?"-":"";n=Math.abs(Math.round(n));return sign+"$"+n.toLocaleString("en-US")}
+      function setMoneyFormat(el){el.value=money(numberValue(el.id))}
+      function roomToLimit(income,limit){return isFinite(limit)?Math.max(0,limit-income):Infinity}
+      function renderRows(status){
+        var rates=[10,12,22,24,32,35,37],tiers=[0,1,2,3,4,5],taxRows=[],irmaaRows=[];
+        for(var i=0;i<rates.length;i++){
+          taxRows.push("<tr><td>"+rates[i]+"% 联邦所得税税率档</td><td>"+money(taxBrackets[status].tops[rates[i]])+"</td></tr>");
+        }
+        for(var j=0;j<tiers.length;j++){
+          irmaaRows.push("<tr><td>"+bracketLabels[tiers[j]]+"</td><td>"+money(irmaaBrackets[status].tops[tiers[j]])+"</td></tr>");
+        }
+        $("bpTaxRows").innerHTML=taxRows.join("");
+        $("bpIrmaaRows").innerHTML=irmaaRows.join("");
+      }
+      function render(){
+        var status=$("bpFilingStatus").value;
+        var age=Math.max(18,Math.min(110,numberValue("bpCurrentAge")));
+        var income=Math.max(0,numberValue("bpCurrentIncome"));
+        var deduction=Math.max(0,numberValue("bpDeductionTotal"));
+        var taxableIncome=Math.max(0,income-deduction);
+        var taxRate=$("bpTaxBracket").value;
+        var irmaaTier=$("bpIrmaaBracket").value;
+        var taxLimit=taxBrackets[status].tops[taxRate];
+        var irmaaLimit=irmaaBrackets[status].tops[irmaaTier];
+        var taxRoom=roomToLimit(taxableIncome,taxLimit);
+        var irmaaApplies=age>=63;
+        var irmaaRoom=irmaaApplies?roomToLimit(income,irmaaLimit):Infinity;
+        var conversionRoom=irmaaApplies?Math.min(taxRoom,irmaaRoom):taxRoom;
+        var binding=irmaaApplies?(taxRoom<irmaaRoom?"联邦所得税税率档":(irmaaRoom<taxRoom?"IRMAA Medicare 保费档":"两个上限")):"联邦所得税税率档";
+        $("bpConversionRoom").textContent=money(conversionRoom);
+        $("bpTaxRoom").textContent=money(taxRoom);
+        $("bpIrmaaRoom").textContent=money(irmaaRoom);
+        $("bpIncomeOut").textContent=money(income);
+        $("bpDeductionOut").textContent=money(deduction);
+        $("bpTaxableIncomeOut").textContent=money(taxableIncome);
+        $("bpTaxLimitOut").textContent=taxRate==="37"?"不设置联邦所得税税率档上限":"填满 "+taxRate+"% 联邦所得税税率档，上限 "+money(taxLimit);
+        $("bpTaxFormulaOut").textContent=taxRate==="37"?"无上限":"当前收入 "+money(income)+" - 扣除额 "+money(deduction)+" + 转换空间 "+money(taxRoom)+" = 目标联邦所得税税率档上限 "+money(taxLimit);
+        $("bpIrmaaLimitOut").textContent=bracketLabels[irmaaTier]+"： "+money(irmaaLimit);
+        $("bpIrmaaFormulaOut").textContent=irmaaApplies?("当前 MAGI 类收入 "+money(income)+" + IRMAA 空间 "+money(irmaaRoom)+" = 所选 Medicare 保费上限 "+money(irmaaLimit)):"63 岁以前不使用；Medicare IRMAA 通常有两年收入回看期。";
+        $("bpBindingOut").textContent=binding;
+        $("bpSummary").textContent=taxBrackets[status].label+"，年龄 "+age;
+        $("bpTaxRoomNote").textContent=taxRate==="37"?"没有选择联邦上限。":"Taxable income "+money(taxableIncome)+" 可以增加到 "+money(taxLimit)+"。";
+        $("bpIrmaaRoom").textContent=irmaaApplies?money(irmaaRoom):"不使用";
+        $("bpIrmaaRoomNote").textContent=irmaaApplies?("MAGI 类收入 "+money(income)+" 可以增加到 "+money(irmaaLimit)+"。"):"IRMAA 是 Medicare 保费表，通常从 63 岁开始才有参考意义。";
+        $("bpConversionNote").textContent=irmaaApplies?"取所选联邦所得税上限和 Medicare 保费上限中较小的一个。":"63 岁以前仅使用所选联邦所得税上限。";
+        $("bpResultExplain").textContent=irmaaApplies?"建议最高 Roth 转换额取两者较小值：联邦上限剩余空间，以及 IRMAA Medicare 保费上限剩余空间。":"建议最高 Roth 转换额仅使用联邦所得税上限，因为 IRMAA Medicare 保费表通常从 63 岁开始才有参考意义。";
+        if(conversionRoom<=0){
+          $("bpStatus").textContent="当前收入已经达到或超过所选 2026 联邦所得税或 IRMAA Medicare 保费上限。可以考虑选择更高档位、降低 taxable income，或把 Roth 转换分散到多年。";
+        }else if(age<63){
+          $("bpStatus").textContent="估算 2026 Roth 转换空间为 "+money(conversionRoom)+"。联邦所得税税率档适用于任何成年年龄；IRMAA 表仅用于 Medicare 保费规划，因为两年收入回看期，通常从 63 岁开始才最有参考意义。";
+        }else{
+          $("bpStatus").textContent="估算 2026 Roth 转换空间为 "+money(conversionRoom)+"。限制因素是 "+binding+"，超过该上限可能进入更高联邦所得税税率档或 Medicare 保费档。";
+        }
+        renderRows(status);
+      }
+      inputIds.forEach(function(id){$(id).addEventListener("input",render);$(id).addEventListener("change",render)});
+      $("bpFilingStatus").addEventListener("change",function(){$("bpDeductionTotal").value=money(standardDeductions[$("bpFilingStatus").value]);render()});
+      $("bpCurrentIncome").addEventListener("blur",function(){setMoneyFormat($("bpCurrentIncome"));render()});
+      $("bpDeductionTotal").addEventListener("blur",function(){setMoneyFormat($("bpDeductionTotal"));render()});
+      $("bpRothForm").addEventListener("reset",function(){setTimeout(function(){setMoneyFormat($("bpCurrentIncome"));setMoneyFormat($("bpDeductionTotal"));render()},0)});
+      setMoneyFormat($("bpCurrentIncome"));
+      setMoneyFormat($("bpDeductionTotal"));
+      render();
+    })();
+  </script>
+</div>
+</html>
