@@ -84,7 +84,7 @@ module.exports = async function handler(req, res) {
 
   const reportData = body.reportData && typeof body.reportData === "object" ? body.reportData : null;
   const testMode = from.includes("onboarding@resend.dev");
-  const reportPdf = buildReportPdf({
+  const reportPdf = await buildReportPdf({
     lang: "en",
     title: "Retirement Runway Report",
     summary: (reportData && reportData.summary) || "Retirement Runway Calculator",
@@ -102,7 +102,7 @@ module.exports = async function handler(req, res) {
     subject: "Your Retirement Runway Report",
     html: htmlReport(reportData),
     text: `${report}\n\nFor further financial planning, please contact a CFP® professional at WUHU Professional Services — 832-819-5527 — swang@wuhupro.com`,
-    attachments: [{ filename: "retirement-runway-report-en.pdf", content: reportPdf.toString("base64") }],
+    attachments: [{ filename: "retirement-runway-report-English.pdf", content: reportPdf.toString("base64") }],
   });
 
   if (!reportResponse.ok) return json(res, 502, { ok: false, message: `Report could not be sent. Resend: ${(await reportResponse.text()).slice(0, 180)}` });

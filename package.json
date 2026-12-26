@@ -5,5 +5,8 @@
   "scripts": {
     "dev": "vercel dev",
     "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "pdfkit": "^0.21.0"
   }
 }

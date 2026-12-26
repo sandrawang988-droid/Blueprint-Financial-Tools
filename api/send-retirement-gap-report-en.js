@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
 
   const reportData = body.reportData && typeof body.reportData === "object" ? body.reportData : null;
   const testMode = from.includes("onboarding@resend.dev");
-  const reportPdf = buildReportPdf({
+  const reportPdf = await buildReportPdf({
     lang: "en",
     title: "Retirement Gap Report",
     summary: (reportData && reportData.summary) || "Retirement Gap Calculator",
@@ -97,7 +97,7 @@ module.exports = async function handler(req, res) {
     subject: "Your Retirement Gap Report",
     html: htmlReport(reportData, report),
     text: `${report}\n\nFor further financial planning, please contact a CFP® professional at WUHU Professional Services — 832-819-5527 — swang@wuhupro.com`,
-    attachments: [{ filename: "retirement-gap-report-en.pdf", content: reportPdf.toString("base64") }],
+    attachments: [{ filename: "retirement-gap-report-English.pdf", content: reportPdf.toString("base64") }],
   });
 
   if (!reportResponse.ok) return json(res, 502, { ok: false, message: `Report could not be sent. Resend: ${(await reportResponse.text()).slice(0, 180)}` });

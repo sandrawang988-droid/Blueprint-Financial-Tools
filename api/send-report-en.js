@@ -108,7 +108,7 @@ module.exports = async function handler(req, res) {
   const reportData = body.reportData && typeof body.reportData === "object" ? body.reportData : null;
   const time = submittedTime(body.createdAt);
   const testMode = from.includes("onboarding@resend.dev");
-  const reportPdf = buildReportPdf({
+  const reportPdf = await buildReportPdf({
     lang: "en",
     title: "College Cost Planning Report",
     summary: (reportData && reportData.summary) || "College Cost Planning",
@@ -126,7 +126,7 @@ module.exports = async function handler(req, res) {
     subject: "Your College Cost Planning Report",
     html: htmlReport(reportData, report),
     text: `${report}\n\nFor further financial planning, please contact a CFP® professional at WUHU Professional Services — 832-819-5527 — swang@wuhupro.com`,
-    attachments: [{ filename: "college-report-en.pdf", content: reportPdf.toString("base64") }],
+    attachments: [{ filename: "college-report-English.pdf", content: reportPdf.toString("base64") }],
   });
 
   if (!reportResponse.ok) {

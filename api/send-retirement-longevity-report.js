@@ -84,7 +84,7 @@ module.exports = async function handler(req, res) {
 
   const reportData = body.reportData && typeof body.reportData === "object" ? body.reportData : null;
   const testMode = from.includes("onboarding@resend.dev");
-  const reportPdf = buildReportPdf({
+  const reportPdf = await buildReportPdf({
     lang: "zh",
     title: "退休续航报告",
     summary: (reportData && reportData.summary) || "退休金续航计算器",
@@ -102,7 +102,7 @@ module.exports = async function handler(req, res) {
     subject: "您的退休续航报告",
     html: htmlReport(reportData),
     text: `${report}\n\n如需进一步的财务规划，请联系 WUHU Professional Services 的 CFP® 专业规划师 — 832-819-5527 — swang@wuhupro.com`,
-    attachments: [{ filename: "retirement-runway-report-zh.pdf", content: reportPdf.toString("base64") }],
+    attachments: [{ filename: "retirement-runway-report-Chinese.pdf", content: reportPdf.toString("base64") }],
   });
 
   if (!reportResponse.ok) return json(res, 502, { ok: false, message: `报告暂时无法发送。Resend: ${(await reportResponse.text()).slice(0, 180)}` });

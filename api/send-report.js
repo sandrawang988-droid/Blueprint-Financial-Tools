@@ -136,7 +136,7 @@ module.exports = async function handler(req, res) {
   const reportData = body.reportData && typeof body.reportData === "object" ? body.reportData : null;
   const time = submittedTime(body.createdAt);
   const testMode = from.includes("onboarding@resend.dev");
-  const reportPdf = buildReportPdf({
+  const reportPdf = await buildReportPdf({
     lang: "zh",
     title: "大学费用规划报告",
     summary: (reportData && reportData.summary) || "大学费用规划",
@@ -154,7 +154,7 @@ module.exports = async function handler(req, res) {
     subject: "您的大学费用规划报告",
     html: htmlReport(reportData, report),
     text: `${report}\n\n如需进一步的财务规划，请联系 WUHU Professional Services 的 CFP® 专业规划师 — 832-819-5527 — swang@wuhupro.com`,
-    attachments: [{ filename: "college-report-zh.pdf", content: reportPdf.toString("base64") }],
+    attachments: [{ filename: "college-report-Chinese.pdf", content: reportPdf.toString("base64") }],
   });
 
   if (!reportResponse.ok) {
