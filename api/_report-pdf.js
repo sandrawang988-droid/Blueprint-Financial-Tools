@@ -274,7 +274,7 @@ function buildReportPdf(opts) {
     sectionTitle(doc, zh ? "测算结果" : "Results");
     const gap = 14;
     const cardW = (CONTENT_W - gap) / 2;
-    const cardH = 66;
+    const cardH = 58;
     metrics.forEach((item, i) => {
       if (i % 2 === 0) doc.ensure(cardH + 12);
       const x = MARGIN + (i % 2) * (cardW + gap);
@@ -287,7 +287,7 @@ function buildReportPdf(opts) {
       );
       const value = String(item.value == null ? "" : item.value);
       const vSize = textWidth(value, 21, true) > cardW - 26 ? 16 : 21;
-      doc.text(value, x + 13, top - 40, vSize, { bold: true, color: COLORS.dark });
+      doc.text(value, x + 13, top - 29, vSize, { bold: true, color: COLORS.dark });
       if (i % 2 === 1 || i === metrics.length - 1) doc.y -= cardH + 12;
     });
     doc.y -= 4;
@@ -303,7 +303,7 @@ function buildReportPdf(opts) {
     lines.forEach((ln, i) =>
       doc.text(ln, MARGIN + 16, doc.y - 12 - i * 15, 10.5, { bold: true, color: COLORS.dark })
     );
-    doc.y -= boxH + 16;
+    doc.y -= boxH + 12;
   }
 
   // Inputs (two label/value pairs per row)
@@ -367,22 +367,47 @@ function buildReportPdf(opts) {
     doc.y -= 14;
   }
 
-  // Advisor analysis line (no personal name / email / phone)
-  doc.ensure(72);
+  // Advisor analysis line (no personal name / email / phone / branding)
+  doc.ensure(zh ? 118 : 105);
   const cfpLine = zh
-    ? "将由专业财务顾问为您分析这份报告。"
-    : "A qualified financial professional will help you analyze this report.";
+    ? "将由 CFP® 专业人士为您分析这份报告。"
+    : "A CFP® professional will help you analyze this report.";
   doc.roundRect(MARGIN, doc.y, CONTENT_W, 40, 8, COLORS.light, COLORS.line);
   doc.rect(MARGIN, doc.y, 5, 40, COLORS.green);
   doc.text(cfpLine, MARGIN + 16, doc.y - 15, 11.5, { bold: true, color: COLORS.dark });
   doc.y -= 56;
 
-  // Disclaimer + website footer
+  // Chinese-only explainer: many readers do not know what CFP® means.
+  // The spelled-out mark appears in its own sentence, never as a
+  // parenthetical expansion/abbreviation of CFP® (CFP Board rule).
+  if (zh) {
+    const defTitle = "什么是 CFP®？";
+    const defBody = "CFP® 专业人士是获得 CERTIFIED FINANCIAL PLANNER® 认证的财务规划专业人士，需满足教育、考试、经验和道德标准等要求，为家庭提供退休、教育、税务、投资等综合财务规划。";
+    const defLines = wrapText(defBody, 9, CONTENT_W - 28, false);
+    const boxH = 24 + defLines.length * 12.5 + 8;
+    doc.ensure(boxH + 14);
+    doc.roundRect(MARGIN, doc.y, CONTENT_W, boxH, 8, COLORS.pale, COLORS.line);
+    doc.rect(MARGIN, doc.y, 5, boxH, COLORS.gold);
+    doc.text(defTitle, MARGIN + 16, doc.y - 10, 11, { bold: true, color: COLORS.green });
+    defLines.forEach((ln, i) =>
+      doc.text(ln, MARGIN + 16, doc.y - 28 - i * 12.5, 9, { color: COLORS.dark })
+    );
+    doc.y -= boxH + 12;
+  }
+
+  // Disclaimer
   if (opts.disclaimer) {
     const h = doc.wrapped(opts.disclaimer, MARGIN, doc.y, 8.5, CONTENT_W, { color: COLORS.grey });
     doc.y -= h + 8;
   }
   doc.line(MARGIN, doc.y + 6, PAGE_W - MARGIN, doc.y + 6, COLORS.line, 0.8);
+  doc.y -= 6;
+
+  // CFP Board legal tagline (required on materials using the marks).
+  const tagline =
+    "Certified Financial Planner Board of Standards Center for Financial Planning, Inc. owns and licenses the certification marks CFP®, CERTIFIED FINANCIAL PLANNER®, and CFP® (with plaque design) in the United States to Certified Financial Planner Board of Standards, Inc., which authorizes individuals who successfully complete the organization's initial and ongoing certification requirements to use the certification marks.";
+  const th = doc.wrapped(tagline, MARGIN, doc.y, 7, CONTENT_W, { color: COLORS.grey });
+  doc.y -= th;
 
   return doc.build(opts.title);
 }
