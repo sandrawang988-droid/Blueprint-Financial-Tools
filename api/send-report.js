@@ -1,5 +1,4 @@
 const ADVISOR_EMAIL = "info@sandrawangbiz.com";
-const SITE_URL = "https://www.freedombyblueprint.com";
 const SURVEY_URL = "https://forms.gle/2pRYUbjBLLCYKM7EA";
 const { buildReportPdf } = require("./_report-pdf");
 
@@ -72,7 +71,7 @@ function htmlReport(data, fallbackReport) {
   return `<div style="margin:0;background:#f6faf8;font-family:Arial,'Microsoft YaHei',sans-serif;color:#14231b;line-height:1.55;">
     <div style="max-width:760px;margin:0 auto;background:#ffffff;border:1px solid #d9e1dc;">
       <div style="background:#176b4f;color:#fff;padding:26px 30px;">
-        <div style="font-size:13px;font-weight:700;">蓝图 · 财米自由规划工具</div>
+        <div style="font-size:13px;font-weight:700;">规划报告</div>
         <h1 style="margin:8px 0 0;font-size:28px;line-height:1.1;">大学费用规划报告</h1>
         <div style="margin-top:10px;font-size:15px;">${esc(report.summary || "大学费用规划")} ｜ ${esc(report.modeLabel || "")}</div>
       </div>
@@ -81,7 +80,7 @@ function htmlReport(data, fallbackReport) {
       <div style="margin:0 24px 18px;padding:18px;background:#eaf4f0;border-left:5px solid #176b4f;">
         <h2 style="margin:0 0 8px;font-size:18px;">想确认大学基金是否准备足够？</h2>
         <p style="margin:0 0 14px;font-size:14px;">欢迎预约一次免费的大学费用规划咨询。我们可以一起看孩子年龄、预计学费、现有储蓄和每月需要准备的金额。</p>
-        <div style="font-weight:800;color:#176b4f;margin-bottom:12px;">将由 CFP® 专业人士为您分析这份报告。</div><a href="${SITE_URL}" style="display:inline-block;background:#176b4f;color:#fff;text-decoration:none;font-weight:800;padding:11px 16px;">www.freedombyblueprint.com</a>
+        <div style="font-weight:800;color:#176b4f;margin-bottom:12px;">将由 CFP® 专业人士为您分析这份报告。</div>
       </div>
       <div style="margin:0 24px 18px;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc;">
         <h2 style="margin:0 0 8px;font-size:18px;">下一步：填写大学助学金申请评估表</h2>
@@ -90,7 +89,7 @@ function htmlReport(data, fallbackReport) {
       </div>
       <div style="margin:0 24px 24px;padding:14px 16px;background:#fff8eb;border:1px solid #ecd9b6;font-size:13px;">
         <strong>免责声明：</strong>本报告仅用于教育和初步规划参考，不构成财务、投资、税务或法律建议。实际大学费用、投资回报和储蓄需求可能因学校、市场和个人情况而变化。
-        <div style="margin-top:8px;color:#176b4f;font-weight:700;">将由 CFP® 专业人士为您分析这份报告。 <a href="${SITE_URL}" style="color:#176b4f;">www.freedombyblueprint.com</a></div>
+        <div style="margin-top:8px;color:#176b4f;font-weight:700;">将由 CFP® 专业人士为您分析这份报告。</div>
       </div>
     </div>
   </div>`;
@@ -154,7 +153,7 @@ module.exports = async function handler(req, res) {
     cc: testMode ? undefined : [ADVISOR_EMAIL],
     subject: "您的大学费用规划报告",
     html: htmlReport(reportData, report),
-    text: `${report}\n\n将由 CFP® 专业人士为您分析这份报告。 www.freedombyblueprint.com`,
+    text: `${report}\n\n将由 CFP® 专业人士为您分析这份报告。`,
     attachments: [{ filename: "college-report-zh.pdf", content: reportPdf.toString("base64") }],
   });
 
@@ -178,6 +177,6 @@ module.exports = async function handler(req, res) {
 
   return json(res, 200, {
     ok: true,
-    message: testMode ? "测试邮件已发送。正式使用前请验证 freedombyblueprint.com 域名。" : "报告已发送到您的邮箱。我们也已收到报告副本和咨询信息。",
+    message: testMode ? "测试邮件已发送。正式使用前请验证发信域名。" : "报告已发送到您的邮箱。我们也已收到报告副本和咨询信息。",
   });
 };

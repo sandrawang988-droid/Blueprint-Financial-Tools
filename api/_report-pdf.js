@@ -1,4 +1,4 @@
-// Shared PDF report builder for Blueprint Financial Tools.
+// Shared white-label PDF report builder (no branding).
 // No dependencies: writes a small, valid PDF by hand so the emailed
 // attachment matches the clean web/email report design (dark green
 // header, result cards, alternating tables, highlighted total row).
@@ -198,9 +198,9 @@ class PdfDoc {
       add({ stream });
     });
     const infoNum = objects.length + 1;
-    const safeTitle = pdfEscapeLatin(title || "Blueprint Report");
+    const safeTitle = pdfEscapeLatin(title || "Planning Report");
     objects.push(
-      `<< /Title (${safeTitle}) /Author (Freedom by Blueprint) /Creator (Freedom by Blueprint) >>`
+      `<< /Title (${safeTitle}) /Author (Planning Report) /Creator (Planning Report) >>`
     );
 
     const chunks = [Buffer.from("%PDF-1.4\n", "latin1")];
@@ -250,16 +250,17 @@ function buildReportPdf(opts) {
   // Header band
   doc.rect(0, PAGE_H, PAGE_W, 84, COLORS.dark);
   doc.rect(0, PAGE_H - 84, PAGE_W, 5, COLORS.gold);
-  doc.text("FREEDOM BY BLUEPRINT", MARGIN, PAGE_H - 26, 11, { bold: true, color: COLORS.white });
-  doc.text(
-    zh ? "蓝图财务教育  |  www.freedombyblueprint.com" : "Blueprint Financial Education  |  www.freedombyblueprint.com",
-    MARGIN, PAGE_H - 46, 9, { color: [0.75, 0.89, 0.83] }
-  );
-  const titleLines = wrapText(opts.title, 19, 250, true);
+  const titleLines = wrapText(opts.title, 21, CONTENT_W, true);
   titleLines.slice(0, 2).forEach((ln, i) => {
-    doc.text(ln, PAGE_W - MARGIN, PAGE_H - 24 - i * 24, 19, {
-      bold: true, color: COLORS.white, align: "right",
+    doc.text(ln, MARGIN, PAGE_H - 30 - i * 26, 21, {
+      bold: true, color: COLORS.white,
     });
+  });
+  const dateStr = new Date().toLocaleDateString(zh ? "zh-CN" : "en-US", {
+    timeZone: "America/Chicago", year: "numeric", month: "long", day: "numeric",
+  });
+  doc.text(dateStr, MARGIN, PAGE_H - 30 - Math.min(titleLines.length, 2) * 26, 9.5, {
+    color: [0.75, 0.89, 0.83],
   });
   doc.y = PAGE_H - 112;
   if (opts.summary) {
@@ -382,7 +383,6 @@ function buildReportPdf(opts) {
     doc.y -= h + 8;
   }
   doc.line(MARGIN, doc.y + 6, PAGE_W - MARGIN, doc.y + 6, COLORS.line, 0.8);
-  doc.text("www.freedombyblueprint.com", MARGIN, doc.y - 6, 9.5, { bold: true, color: COLORS.green });
 
   return doc.build(opts.title);
 }
