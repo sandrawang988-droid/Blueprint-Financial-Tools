@@ -167,9 +167,18 @@ async function buildReportPdf(opts) {
   }
 
   // Result cards (2 per row)
-  const metrics = Array.isArray(opts.metrics) ? opts.metrics.slice(0, 6) : [];
+  const metrics = Array.isArray(opts.fields) && opts.fields.length ? opts.fields : (Array.isArray(opts.metrics) ? opts.metrics : []);
+  // Big headline figure + caption + summary sentence (website order)
+  if (opts.bigValue) {
+    r.ensure(96);
+    r.sectionTitle(opts.heading || (zh ? "估算结果" : "Estimated result"));
+    r.text(String(opts.bigValue), MARGIN, r.y, 34, { bold: true, color: COLORS.dark });
+    r.y -= 44;
+    if (opts.bigCaption) { r.text(String(opts.bigCaption), MARGIN, r.y, 11, { bold: true, color: COLORS.green }); r.y -= 20; }
+    if (opts.sentence) { const h=r.wrapped(opts.sentence, MARGIN, r.y, 10.5, CONTENT_W, {color:COLORS.grey}); r.y -= h + 14; }
+  }
   if (metrics.length) {
-    r.sectionTitle(zh ? "测算结果" : "Results");
+    if(!opts.bigValue) r.sectionTitle(opts.heading || (zh ? "估算结果" : "Estimated result"));
     const gap = 14;
     const cardW = (CONTENT_W - gap) / 2;
     const cardH = 58;
@@ -208,20 +217,13 @@ async function buildReportPdf(opts) {
   const inputs = Array.isArray(opts.inputs) ? opts.inputs : [];
   if (inputs.length) {
     r.sectionTitle(zh ? "输入资料" : "Your Inputs");
-    const colW = CONTENT_W / 2;
-    for (let i = 0; i < inputs.length; i += 2) {
+    inputs.forEach((item, i) => {
       r.ensure(24);
-      if ((i / 2) % 2 === 0) r.rect(MARGIN, r.y + 4, CONTENT_W, 22, COLORS.pale);
-      [inputs[i], inputs[i + 1]].forEach((item, j) => {
-        if (!item) return;
-        const x = MARGIN + j * colW;
-        r.text(String(item.label || ""), x + 9, r.y, 9.5, { color: COLORS.grey });
-        r.text(String(item.value == null ? "" : item.value), x + colW - 9, r.y, 9.5, {
-          bold: true, color: COLORS.dark, align: "right",
-        });
-      });
+      if (i % 2 === 0) r.rect(MARGIN, r.y + 4, CONTENT_W, 22, COLORS.pale);
+      r.text(String(item.label || ""), MARGIN + 9, r.y, 9.5, { color: COLORS.grey });
+      r.text(String(item.value == null ? "" : item.value), PAGE_W - MARGIN - 9, r.y, 9.5, { bold: true, color: COLORS.dark, align: "right" });
       r.y -= 22;
-    }
+    });
     r.y -= 14;
   }
 
@@ -262,6 +264,48 @@ async function buildReportPdf(opts) {
       r.y -= isTotal ? 30 : 22;
     });
     r.y -= 14;
+  }
+
+
+  // Chart (stacked bar or balance line/area), matching website
+  const chart = opts.chart || null;
+  if (chart && chart.type === "stacked") {
+    r.ensure(110);
+    if (chart.title) r.sectionTitle(chart.title);
+    const a = Math.max(0, Number(chart.a)||0), b = Math.max(0, Number(chart.b)||0), tot = a+b;
+    const aw = tot>0 ? CONTENT_W*a/tot : 0;
+    r.text(String(chart.labelA||""), MARGIN, r.y, 9.5, {bold:true,color:"#244F9E"});
+    r.text(String(chart.labelB||""), PAGE_W-MARGIN, r.y, 9.5, {bold:true,color:"#B7791F",align:"right"});
+    r.y -= 16;
+    r.rect(MARGIN, r.y, CONTENT_W, 20, "#ECF0ED");
+    if (aw>0) r.rect(MARGIN, r.y, aw, 20, "#244F9E");
+    if (CONTENT_W-aw>0) r.rect(MARGIN+aw, r.y, CONTENT_W-aw, 20, "#B7791F");
+    r.y -= 34;
+    if (chart.valueA) r.text(String(chart.valueA), MARGIN, r.y, 9.5, {color:COLORS.grey});
+    if (chart.valueB) r.text(String(chart.valueB), PAGE_W-MARGIN, r.y, 9.5, {color:COLORS.grey,align:"right"});
+    r.y -= 22;
+  } else if (chart && chart.type === "line" && Array.isArray(chart.points) && chart.points.length) {
+    r.ensure(230);
+    if (chart.title) r.sectionTitle(chart.title);
+    const pts = chart.points.map(p=>({x:Number(p.x), y:Math.max(0,Number(p.y)||0)}));
+    const maxY = Math.max(1, ...pts.map(p=>p.y));
+    const plotX=MARGIN+8, plotW=CONTENT_W-16, plotTop=r.y, plotH=150;
+    r.rect(MARGIN, plotTop, CONTENT_W, plotH+18, "#F6F8F5");
+    const X=i=>plotX+(pts.length===1?0:i/(pts.length-1)*plotW);
+    const Y=v=>(plotTop-plotH+18)+(v/maxY)*(plotH-36);
+    // area
+    const d=r.doc; d.moveTo(X(0), PAGE_H-(plotTop-plotH+4));
+    pts.forEach((p,i)=>d.lineTo(X(i), PAGE_H-Y(p.y)));
+    d.lineTo(X(pts.length-1), PAGE_H-(plotTop-plotH+4)); d.closePath(); d.fill("#DCEEE7");
+    pts.forEach((p,i)=>{ if(i===0) d.moveTo(X(i),PAGE_H-Y(p.y)); else d.lineTo(X(i),PAGE_H-Y(p.y)); });
+    d.lineWidth(2.4).stroke(COLORS.green);
+    r.line(plotX, plotTop-plotH+4, plotX+plotW, plotTop-plotH+4, COLORS.line, 1);
+    r.text(String(chart.yTop||""), plotX+4, plotTop-2, 9, {bold:true,color:COLORS.grey});
+    r.text("$0", plotX+4, plotTop-plotH+16, 9, {bold:true,color:COLORS.grey});
+    r.y = plotTop-plotH-14;
+    r.text(String(chart.xStart||""), MARGIN, r.y, 9.5, {color:COLORS.grey});
+    r.text(String(chart.xEnd||""), PAGE_W-MARGIN, r.y, 9.5, {color:COLORS.grey,align:"right"});
+    r.y -= 24;
   }
 
   // Contact invitation block
