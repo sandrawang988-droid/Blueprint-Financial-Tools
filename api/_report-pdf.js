@@ -370,8 +370,8 @@ function buildReportPdf(opts) {
   // Advisor analysis line (no personal name / email / phone / branding)
   doc.ensure(105);
   const advisorLine = zh
-    ? "将由专业执照规划人士为您分析这份报告。"
-    : "A licensed financial planning professional will help you analyze this report.";
+    ? "将由持有执照的 CFP® 专业规划师为您分析这份报告。"
+    : "A CFP® professional will help you analyze this report.";
   doc.roundRect(MARGIN, doc.y, CONTENT_W, 40, 8, COLORS.light, COLORS.line);
   doc.rect(MARGIN, doc.y, 5, 40, COLORS.green);
   doc.text(advisorLine, MARGIN + 16, doc.y - 15, 11.5, { bold: true, color: COLORS.dark });
