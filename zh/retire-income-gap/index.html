@@ -174,7 +174,7 @@
       }
       function reportData(){
         var shortfall=$("bpSurplusCard").className.indexOf("is-short")>-1;
-        return {summary:$("bpSummary").textContent,shortfall:shortfall,conclusion:$("bpConclusion").textContent,inputs:inputData(),metrics:[{label:"年度退休缺口",value:$("bpGapAmount").textContent},{label:"预估终身退休缺口",value:$("bpNeededPortfolio").textContent},{label:"预计稳定年收入",value:$("bpReliableIncome").textContent},{label:"预估资产余裕或不足",value:$("bpSurplusShortfall").textContent}],snapshot:snapshotData()};
+        return {summary:$("bpSummary").textContent,shortfall:shortfall,conclusion:$("bpConclusion").textContent,inputs:inputData(),metrics:[{label:"年度退休缺口",value:$("bpGapAmount").textContent},{label:"预估终身退休缺口",value:$("bpNeededPortfolio").textContent},{label:"预计稳定年收入",value:$("bpReliableIncome").textContent},{label:"预估资产余裕或不足",value:$("bpSurplusShortfall").textContent}],snapshot:snapshotData(),heading:"估算结果",bigValue:money((render._last||{}).additional||0),bigCaption:"退休前还需要增加的储蓄",sentence:$("bpConclusion").textContent,fields:[{label:"距离退休年数",value:String((render._last||{}).yearsToRetire||0)},{label:"每年收入缺口",value:$("bpGapAmount").textContent},{label:"退休时未来每年缺口",value:$("bpGapAmount").textContent},{label:"退休时需要的投资组合",value:$("bpNeededPortfolio").textContent},{label:"当前储蓄的预计价值",value:money((render._last||{}).projectedSavings||0)},{label:"还需要增加的储蓄",value:money((render._last||{}).additional||0)},{label:"预计每月需要储蓄",value:money((render._last||{}).monthly||0)}]};
       }
       function reportText(){
         var data=reportData();
@@ -221,6 +221,9 @@
         var neededPortfolio=cumulativeGap;
         var diff=projectedSavings-cumulativeGap;
         var extraAnnualSavings=extraSavingsNeeded(Math.abs(Math.min(0,diff)),yearsToRetire,annualReturn);
+        var _add=Math.abs(Math.min(0,diff)), _mr=Math.pow(1+annualReturn,1/12)-1, _mn=yearsToRetire*12;
+        var extraMonthlySavings=_add<=0?0:(_mn<=0?_add:(_mr<=0?_add/_mn:_add*_mr/(Math.pow(1+_mr,_mn)-1)));
+        render._last={yearsToRetire:yearsToRetire,gap:gap,neededPortfolio:neededPortfolio,projectedSavings:projectedSavings,additional:_add,monthly:extraMonthlySavings,annual:extraAnnualSavings,retirementYears:retirementYears};
 
         $("bpGapAmount").textContent=money(gap);
         $("bpNeededPortfolio").textContent=money(neededPortfolio);
@@ -248,7 +251,7 @@
           $("bpStatus").textContent="根据输入资料，退休时预估储蓄看起来可以覆盖到 "+lifeExpectancy+" 岁的累计退休缺口。完整规划仍应压力测试投资回报、税务、医疗成本和开支变化。";
         }else{
           $("bpConclusion").className="bp-conclusion is-short";
-          $("bpConclusion").textContent="目前还不能安心退休。您在退休时还需要额外准备 "+money(Math.abs(diff))+"，也就是退休前每年大约需要多储蓄 "+money(extraAnnualSavings)+"。";
+          $("bpConclusion").textContent="目前还不能安心退休。您在退休时还需要额外准备 "+money(Math.abs(diff))+"，也就是退休前每年大约需要多储蓄 "+money(extraAnnualSavings)+"（每月约 "+money(extraMonthlySavings)+"）。";
           $("bpStatus").textContent="";
         }
       }
