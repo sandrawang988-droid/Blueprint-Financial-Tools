@@ -90,9 +90,15 @@ module.exports = async function handler(req, res) {
     summary: (reportData && reportData.summary) || "Retirement Runway Calculator",
     inputs: (reportData && reportData.inputs) || [],
     metrics: (reportData && reportData.metrics) || [],
+    heading: reportData && reportData.heading,
+    bigValue: reportData && reportData.bigValue,
+    bigCaption: reportData && reportData.bigCaption,
+    sentence: reportData && reportData.sentence,
+    fields: (reportData && reportData.fields) || [],
+    chart: (reportData && reportData.chart) || null,
     note: reportData && reportData.status,
-    tableTitle: "Year-by-Year Projection",
-    table: Object.assign({ totalLastRow: false }, { headers: ["Age", "Expense", "Social Security", "Net Withdrawal", "Savings Balance"], rows: ((reportData && reportData.projection) || []).map((p) => [p.age, p.expense, p.socialSecurity, p.netWithdrawal, p.balance]) }),
+    tableTitle: "Year-by-year estimate",
+    table: Object.assign({ totalLastRow: false }, { headers: ["Age", "Annual spending", "Income", "Withdrawal", "Investment growth", "Savings balance"], rows: ((reportData && reportData.projection) || []).map((p) => [p.age, p.expense, p.socialSecurity, p.netWithdrawal, p.growth || "", p.balance]) }),
     disclaimer: "Disclaimer: This report is for educational and preliminary planning purposes only. It is not investment, tax, legal, insurance, or retirement planning advice.",
   });
   const reportResponse = await sendResend(apiKey, {

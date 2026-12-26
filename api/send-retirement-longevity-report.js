@@ -90,9 +90,15 @@ module.exports = async function handler(req, res) {
     summary: (reportData && reportData.summary) || "退休金续航计算器",
     inputs: (reportData && reportData.inputs) || [],
     metrics: (reportData && reportData.metrics) || [],
+    heading: reportData && reportData.heading,
+    bigValue: reportData && reportData.bigValue,
+    bigCaption: reportData && reportData.bigCaption,
+    sentence: reportData && reportData.sentence,
+    fields: (reportData && reportData.fields) || [],
+    chart: (reportData && reportData.chart) || null,
     note: reportData && reportData.status,
-    tableTitle: "逐年退休投影",
-    table: Object.assign({ totalLastRow: false }, { headers: ["年龄", "年度支出", "社保收入", "净提领", "储蓄余额"], rows: ((reportData && reportData.projection) || []).map((p) => [p.age, p.expense, p.socialSecurity, p.netWithdrawal, p.balance]) }),
+    tableTitle: "逐年估算",
+    table: Object.assign({ totalLastRow: false }, { headers: ["年龄", "每年支出", "收入", "提款", "投资增长", "储蓄余额"], rows: ((reportData && reportData.projection) || []).map((p) => [p.age, p.expense, p.socialSecurity, p.netWithdrawal, p.growth || "", p.balance]) }),
     disclaimer: "免责声明：本报告仅用于教育和初步规划参考，不构成投资、税务、法律、保险或退休规划建议。",
   });
   const reportResponse = await sendResend(apiKey, {
