@@ -311,8 +311,8 @@ async function buildReportPdf(opts) {
   // Contact invitation block
   r.ensure(100);
   const contactLines = zh
-    ? ["如需进一步的财务规划，请联系 WUHU Professional Services 的 CFP® 专业规划师", "832-819-5527 — swang@wuhupro.com"]
-    : ["For further financial planning, please contact a CFP® professional at", "WUHU Professional Services | 832-819-5527 | swang@wuhupro.com"];
+    ? ["如需进一步的财务规划，请联系 WUHU Professional Services 的 CFP® 专业规划师 —", "832-819-5527 — swang@wuhupro.com"]
+    : ["For further financial planning, please contact a CFP® professional", "at WUHU Professional Services — 832-819-5527 — swang@wuhupro.com"];
   r.roundRect(MARGIN, r.y, CONTENT_W, 54, 8, COLORS.light, COLORS.line);
   r.rect(MARGIN, r.y, 5, 54, COLORS.green);
   r.text(contactLines[0], MARGIN + 16, r.y - 13, 11, { bold: true, color: COLORS.dark });
