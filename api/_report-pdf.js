@@ -367,11 +367,11 @@ function buildReportPdf(opts) {
     doc.y -= 14;
   }
 
-  // CFP analysis line (no personal name / email / phone)
+  // Advisor analysis line (no personal name / email / phone)
   doc.ensure(72);
   const cfpLine = zh
-    ? "将由 CFP® 专业人士为您分析这份报告。"
-    : "A CFP® professional will help you analyze this report.";
+    ? "将由专业财务顾问为您分析这份报告。"
+    : "A qualified financial professional will help you analyze this report.";
   doc.roundRect(MARGIN, doc.y, CONTENT_W, 40, 8, COLORS.light, COLORS.line);
   doc.rect(MARGIN, doc.y, 5, 40, COLORS.green);
   doc.text(cfpLine, MARGIN + 16, doc.y - 15, 11.5, { bold: true, color: COLORS.dark });
