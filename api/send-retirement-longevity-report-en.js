@@ -1,6 +1,6 @@
 const ADVISOR_EMAIL = "info@sandrawangbiz.com";
 const SITE_URL = "https://www.freedombyblueprint.com";
-const PHONE = "832-819-5527";
+const { buildReportPdf } = require("./_report-pdf");
 
 function json(res, status, payload) {
   res.statusCode = status;
@@ -58,7 +58,7 @@ function htmlReport(data) {
     cards.push(`<tr>${metric(metrics[i], i)}${metrics[i + 1] ? metric(metrics[i + 1], i + 1) : "<td></td>"}</tr>`);
   }
 
-  return `<div style="margin:0;background:#f6faf8;font-family:Arial,sans-serif;color:#14231b;line-height:1.55;"><div style="max-width:760px;margin:0 auto;background:#fff;border:1px solid #d9e1dc;"><div style="background:#176b4f;color:#fff;padding:26px 30px;"><div style="font-size:13px;font-weight:700;">Freedom by Blueprint Planning Tool</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.1;">Retirement Runway Report</h1><div style="margin-top:10px;font-size:15px;">${esc(report.summary || "Retirement Runway Calculator")}</div></div><div style="padding:22px 24px 8px;"><h2 style="margin:0 0 12px;font-size:18px;">Input Data</h2><table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1px solid #d9e1dc;">${inputs.map(row).join("")}</table></div><div style="padding:24px 24px 8px;"><h2 style="margin:0 0 12px;font-size:18px;">Results</h2><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">${cards.join("")}</table></div><div style="margin:8px 24px 18px;padding:18px;background:#fff8eb;border-left:5px solid #b7791f;color:#5f4118;font-weight:800;">${esc(report.status || "")}</div><div style="padding:8px 24px 24px;"><h2 style="margin:10px 0 12px;font-size:18px;">Year-by-Year Projection</h2><table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1px solid #d9e1dc;font-size:13px;"><thead><tr style="background:#f4f7f5;"><th style="text-align:left;padding:8px;">Age</th><th style="text-align:right;padding:8px;">Expense</th><th style="text-align:right;padding:8px;">Social Security</th><th style="text-align:right;padding:8px;">Net Withdrawal</th><th style="text-align:right;padding:8px;">Savings Balance</th></tr></thead><tbody>${projection.map(projectionRow).join("")}</tbody></table></div><div style="margin:0 24px 18px;padding:18px;background:#eaf4f0;border-left:5px solid #176b4f;"><h2 style="margin:0 0 8px;font-size:18px;">Want a personalized retirement review?</h2><p style="margin:0 0 14px;font-size:14px;">Book a free first consultation. We can review your retirement spending, Social Security timing, savings rate, and investment risk.</p><a href="mailto:${ADVISOR_EMAIL}?subject=Retirement Planning Consultation" style="display:inline-block;background:#176b4f;color:#fff;text-decoration:none;font-weight:800;padding:11px 16px;">Book a Free Consultation</a><a href="tel:8328195527" style="display:inline-block;margin-left:8px;color:#176b4f;text-decoration:none;font-weight:800;">${PHONE}</a></div><div style="margin:0 24px 24px;padding:14px 16px;background:#fff8eb;border:1px solid #ecd9b6;font-size:13px;"><strong>Disclaimer:</strong> This report is for educational and preliminary planning purposes only. It is not investment, tax, legal, insurance, or retirement planning advice.<div style="margin-top:8px;color:#176b4f;font-weight:700;">Contact: ${ADVISOR_EMAIL} | ${PHONE} | <a href="${SITE_URL}" style="color:#176b4f;">www.freedombyblueprint.com</a></div></div></div></div>`;
+  return `<div style="margin:0;background:#f6faf8;font-family:Arial,sans-serif;color:#14231b;line-height:1.55;"><div style="max-width:760px;margin:0 auto;background:#fff;border:1px solid #d9e1dc;"><div style="background:#176b4f;color:#fff;padding:26px 30px;"><div style="font-size:13px;font-weight:700;">Freedom by Blueprint Planning Tool</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.1;">Retirement Runway Report</h1><div style="margin-top:10px;font-size:15px;">${esc(report.summary || "Retirement Runway Calculator")}</div></div><div style="padding:22px 24px 8px;"><h2 style="margin:0 0 12px;font-size:18px;">Input Data</h2><table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1px solid #d9e1dc;">${inputs.map(row).join("")}</table></div><div style="padding:24px 24px 8px;"><h2 style="margin:0 0 12px;font-size:18px;">Results</h2><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">${cards.join("")}</table></div><div style="margin:8px 24px 18px;padding:18px;background:#fff8eb;border-left:5px solid #b7791f;color:#5f4118;font-weight:800;">${esc(report.status || "")}</div><div style="padding:8px 24px 24px;"><h2 style="margin:10px 0 12px;font-size:18px;">Year-by-Year Projection</h2><table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1px solid #d9e1dc;font-size:13px;"><thead><tr style="background:#f4f7f5;"><th style="text-align:left;padding:8px;">Age</th><th style="text-align:right;padding:8px;">Expense</th><th style="text-align:right;padding:8px;">Social Security</th><th style="text-align:right;padding:8px;">Net Withdrawal</th><th style="text-align:right;padding:8px;">Savings Balance</th></tr></thead><tbody>${projection.map(projectionRow).join("")}</tbody></table></div><div style="margin:0 24px 18px;padding:18px;background:#eaf4f0;border-left:5px solid #176b4f;"><h2 style="margin:0 0 8px;font-size:18px;">Want a personalized retirement review?</h2><p style="margin:0 0 14px;font-size:14px;">Book a free first consultation. We can review your retirement spending, Social Security timing, savings rate, and investment risk.</p><div style="font-weight:800;color:#176b4f;margin-bottom:12px;">A CFP® professional will help you analyze this report.</div><a href="${SITE_URL}" style="display:inline-block;background:#176b4f;color:#fff;text-decoration:none;font-weight:800;padding:11px 16px;">www.freedombyblueprint.com</a></div><div style="margin:0 24px 24px;padding:14px 16px;background:#fff8eb;border:1px solid #ecd9b6;font-size:13px;"><strong>Disclaimer:</strong> This report is for educational and preliminary planning purposes only. It is not investment, tax, legal, insurance, or retirement planning advice.<div style="margin-top:8px;color:#176b4f;font-weight:700;">A CFP® professional will help you analyze this report. <a href="${SITE_URL}" style="color:#176b4f;">www.freedombyblueprint.com</a></div></div></div></div>`;
 }
 
 module.exports = async function handler(req, res) {
@@ -85,13 +85,25 @@ module.exports = async function handler(req, res) {
 
   const reportData = body.reportData && typeof body.reportData === "object" ? body.reportData : null;
   const testMode = from.includes("onboarding@resend.dev");
+  const reportPdf = buildReportPdf({
+    lang: "en",
+    title: "Retirement Runway Report",
+    summary: (reportData && reportData.summary) || "Retirement Runway Calculator",
+    inputs: (reportData && reportData.inputs) || [],
+    metrics: (reportData && reportData.metrics) || [],
+    note: reportData && reportData.status,
+    tableTitle: "Year-by-Year Projection",
+    table: Object.assign({ totalLastRow: false }, { headers: ["Age", "Expense", "Social Security", "Net Withdrawal", "Savings Balance"], rows: ((reportData && reportData.projection) || []).map((p) => [p.age, p.expense, p.socialSecurity, p.netWithdrawal, p.balance]) }),
+    disclaimer: "Disclaimer: This report is for educational and preliminary planning purposes only. It is not investment, tax, legal, insurance, or retirement planning advice.",
+  });
   const reportResponse = await sendResend(apiKey, {
     from,
     to: [email],
     cc: testMode ? undefined : [ADVISOR_EMAIL],
     subject: "Your Retirement Runway Report",
     html: htmlReport(reportData),
-    text: `${report}\n\nContact: ${ADVISOR_EMAIL} | ${PHONE} | www.freedombyblueprint.com`,
+    text: `${report}\n\nA CFP® professional will help you analyze this report. www.freedombyblueprint.com`,
+    attachments: [{ filename: "retirement-runway-report-en.pdf", content: reportPdf.toString("base64") }],
   });
 
   if (!reportResponse.ok) return json(res, 502, { ok: false, message: `Report could not be sent. Resend: ${(await reportResponse.text()).slice(0, 180)}` });

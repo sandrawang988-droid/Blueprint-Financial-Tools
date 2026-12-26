@@ -1,7 +1,7 @@
 const ADVISOR_EMAIL = "info@sandrawangbiz.com";
 const SITE_URL = "https://www.freedombyblueprint.com";
 const SURVEY_URL = "https://blueprint-financial-tools.vercel.app/en/financial-aid-survey/";
-const PHONE = "832-819-5527";
+const { buildReportPdf } = require("./_report-pdf");
 
 function json(res, status, payload) {
   res.statusCode = status;
@@ -65,7 +65,7 @@ function htmlReport(data, fallbackReport) {
     ? `<div style="padding:22px 24px 8px;"><h2 style="margin:0 0 12px;font-size:18px;">Input Data</h2><table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1px solid #d9e1dc;">${inputs.map(inputRow).join("")}</table></div>`
     : "";
 
-  return `<div style="margin:0;background:#f6faf8;font-family:Arial,sans-serif;color:#14231b;line-height:1.55;"><div style="max-width:760px;margin:0 auto;background:#ffffff;border:1px solid #d9e1dc;"><div style="background:#176b4f;color:#fff;padding:26px 30px;"><div style="font-size:13px;font-weight:700;">Freedom by Blueprint Planning Tool</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.1;">College Cost Planning Report</h1><div style="margin-top:10px;font-size:15px;">${esc(report.summary || "College Cost Planning")} | ${esc(report.modeLabel || "")}</div></div>${inputsHtml}<div style="padding:24px 24px 8px;"><h2 style="margin:0 0 12px;font-size:18px;">Results</h2><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">${cards.join("")}</table></div><div style="padding:8px 24px 24px;"><h2 style="margin:10px 0 12px;font-size:18px;">Annual Cost Table</h2>${tableHtml}</div><div style="margin:0 24px 18px;padding:18px;background:#eaf4f0;border-left:5px solid #176b4f;"><h2 style="margin:0 0 8px;font-size:18px;">Want to know if your college fund is on track?</h2><p style="margin:0 0 14px;font-size:14px;">Book a free first consultation. We can review your child age, projected college costs, current savings, and the monthly funding gap.</p><a href="mailto:${ADVISOR_EMAIL}?subject=Free College Funding Consultation" style="display:inline-block;background:#176b4f;color:#fff;text-decoration:none;font-weight:800;padding:11px 16px;">Book a Free Consultation</a><a href="tel:8328195527" style="display:inline-block;margin-left:8px;color:#176b4f;text-decoration:none;font-weight:800;">${PHONE}</a></div><div style="margin:0 24px 18px;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc;"><h2 style="margin:0 0 8px;font-size:18px;">Next Step: Complete the College Financial Aid Assessment</h2><p style="margin:0 0 14px;font-size:14px;">If you want help with FAFSA, CSS Profile, or need-based aid planning, complete this assessment before your consultation so we can prepare.</p><a href="${SURVEY_URL}" style="display:inline-block;background:#176b4f;color:#fff;text-decoration:none;font-weight:800;padding:11px 16px;">Complete the Assessment</a></div><div style="margin:0 24px 24px;padding:14px 16px;background:#fff8eb;border:1px solid #ecd9b6;font-size:13px;"><strong>Disclaimer:</strong> This report is for educational and preliminary planning purposes only. It is not financial, investment, tax, or legal advice. Actual college costs, investment returns, and savings needs may vary.<div style="margin-top:8px;color:#176b4f;font-weight:700;">Contact: ${ADVISOR_EMAIL} | ${PHONE} | <a href="${SITE_URL}" style="color:#176b4f;">www.freedombyblueprint.com</a></div></div></div></div>`;
+  return `<div style="margin:0;background:#f6faf8;font-family:Arial,sans-serif;color:#14231b;line-height:1.55;"><div style="max-width:760px;margin:0 auto;background:#ffffff;border:1px solid #d9e1dc;"><div style="background:#176b4f;color:#fff;padding:26px 30px;"><div style="font-size:13px;font-weight:700;">Freedom by Blueprint Planning Tool</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.1;">College Cost Planning Report</h1><div style="margin-top:10px;font-size:15px;">${esc(report.summary || "College Cost Planning")} | ${esc(report.modeLabel || "")}</div></div>${inputsHtml}<div style="padding:24px 24px 8px;"><h2 style="margin:0 0 12px;font-size:18px;">Results</h2><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">${cards.join("")}</table></div><div style="padding:8px 24px 24px;"><h2 style="margin:10px 0 12px;font-size:18px;">Annual Cost Table</h2>${tableHtml}</div><div style="margin:0 24px 18px;padding:18px;background:#eaf4f0;border-left:5px solid #176b4f;"><h2 style="margin:0 0 8px;font-size:18px;">Want to know if your college fund is on track?</h2><p style="margin:0 0 14px;font-size:14px;">Book a free first consultation. We can review your child age, projected college costs, current savings, and the monthly funding gap.</p><div style="font-weight:800;color:#176b4f;margin-bottom:12px;">A CFP® professional will help you analyze this report.</div><a href="${SITE_URL}" style="display:inline-block;background:#176b4f;color:#fff;text-decoration:none;font-weight:800;padding:11px 16px;">www.freedombyblueprint.com</a></div><div style="margin:0 24px 18px;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc;"><h2 style="margin:0 0 8px;font-size:18px;">Next Step: Complete the College Financial Aid Assessment</h2><p style="margin:0 0 14px;font-size:14px;">If you want help with FAFSA, CSS Profile, or need-based aid planning, complete this assessment before your consultation so we can prepare.</p><a href="${SURVEY_URL}" style="display:inline-block;background:#176b4f;color:#fff;text-decoration:none;font-weight:800;padding:11px 16px;">Complete the Assessment</a></div><div style="margin:0 24px 24px;padding:14px 16px;background:#fff8eb;border:1px solid #ecd9b6;font-size:13px;"><strong>Disclaimer:</strong> This report is for educational and preliminary planning purposes only. It is not financial, investment, tax, or legal advice. Actual college costs, investment returns, and savings needs may vary.<div style="margin-top:8px;color:#176b4f;font-weight:700;">A CFP® professional will help you analyze this report. <a href="${SITE_URL}" style="color:#176b4f;">www.freedombyblueprint.com</a></div></div></div></div>`;
 }
 
 async function readBody(req) {
@@ -109,13 +109,25 @@ module.exports = async function handler(req, res) {
   const reportData = body.reportData && typeof body.reportData === "object" ? body.reportData : null;
   const time = submittedTime(body.createdAt);
   const testMode = from.includes("onboarding@resend.dev");
+  const reportPdf = buildReportPdf({
+    lang: "en",
+    title: "College Cost Planning Report",
+    summary: (reportData && reportData.summary) || "College Cost Planning",
+    inputs: (reportData && reportData.inputs) || [],
+    metrics: (reportData && reportData.metrics) || [],
+    note: null,
+    tableTitle: "Annual Cost Table",
+    table: Object.assign({ totalLastRow: true }, reportData && reportData.table ? reportData.table : { headers: [], rows: [] }),
+    disclaimer: "Disclaimer: This report is for educational and preliminary planning purposes only. It is not financial, investment, tax, or legal advice. Actual college costs, investment returns, and savings needs may vary.",
+  });
   const reportResponse = await sendResend(apiKey, {
     from,
     to: [email],
     cc: testMode ? undefined : [ADVISOR_EMAIL],
     subject: "Your College Cost Planning Report",
     html: htmlReport(reportData, report),
-    text: `${report}\n\nContact: ${ADVISOR_EMAIL} | ${PHONE} | www.freedombyblueprint.com`,
+    text: `${report}\n\nA CFP® professional will help you analyze this report. www.freedombyblueprint.com`,
+    attachments: [{ filename: "college-report-en.pdf", content: reportPdf.toString("base64") }],
   });
 
   if (!reportResponse.ok) {
