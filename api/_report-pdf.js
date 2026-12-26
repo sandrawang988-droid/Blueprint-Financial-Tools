@@ -368,32 +368,15 @@ function buildReportPdf(opts) {
   }
 
   // Advisor analysis line (no personal name / email / phone / branding)
-  doc.ensure(zh ? 118 : 105);
-  const cfpLine = zh
-    ? "将由 CFP® 专业人士为您分析这份报告。"
-    : "A CFP® professional will help you analyze this report.";
+  doc.ensure(105);
+  const advisorLine = zh
+    ? "将由专业执照规划人士为您分析这份报告。"
+    : "A licensed financial planning professional will help you analyze this report.";
   doc.roundRect(MARGIN, doc.y, CONTENT_W, 40, 8, COLORS.light, COLORS.line);
   doc.rect(MARGIN, doc.y, 5, 40, COLORS.green);
-  doc.text(cfpLine, MARGIN + 16, doc.y - 15, 11.5, { bold: true, color: COLORS.dark });
+  doc.text(advisorLine, MARGIN + 16, doc.y - 15, 11.5, { bold: true, color: COLORS.dark });
   doc.y -= 56;
 
-  // Chinese-only explainer: many readers do not know what CFP® means.
-  // The spelled-out mark appears in its own sentence, never as a
-  // parenthetical expansion/abbreviation of CFP® (CFP Board rule).
-  if (zh) {
-    const defTitle = "什么是 CFP®？";
-    const defBody = "CFP® 专业人士是获得 CERTIFIED FINANCIAL PLANNER® 认证的财务规划专业人士，需满足教育、考试、经验和道德标准等要求，为家庭提供退休、教育、税务、投资等综合财务规划。";
-    const defLines = wrapText(defBody, 9, CONTENT_W - 28, false);
-    const boxH = 24 + defLines.length * 12.5 + 8;
-    doc.ensure(boxH + 14);
-    doc.roundRect(MARGIN, doc.y, CONTENT_W, boxH, 8, COLORS.pale, COLORS.line);
-    doc.rect(MARGIN, doc.y, 5, boxH, COLORS.gold);
-    doc.text(defTitle, MARGIN + 16, doc.y - 10, 11, { bold: true, color: COLORS.green });
-    defLines.forEach((ln, i) =>
-      doc.text(ln, MARGIN + 16, doc.y - 28 - i * 12.5, 9, { color: COLORS.dark })
-    );
-    doc.y -= boxH + 12;
-  }
 
   // Disclaimer
   if (opts.disclaimer) {
@@ -403,11 +386,6 @@ function buildReportPdf(opts) {
   doc.line(MARGIN, doc.y + 6, PAGE_W - MARGIN, doc.y + 6, COLORS.line, 0.8);
   doc.y -= 6;
 
-  // CFP Board legal tagline (required on materials using the marks).
-  const tagline =
-    "Certified Financial Planner Board of Standards Center for Financial Planning, Inc. owns and licenses the certification marks CFP®, CERTIFIED FINANCIAL PLANNER®, and CFP® (with plaque design) in the United States to Certified Financial Planner Board of Standards, Inc., which authorizes individuals who successfully complete the organization's initial and ongoing certification requirements to use the certification marks.";
-  const th = doc.wrapped(tagline, MARGIN, doc.y, 7, CONTENT_W, { color: COLORS.grey });
-  doc.y -= th;
 
   return doc.build(opts.title);
 }

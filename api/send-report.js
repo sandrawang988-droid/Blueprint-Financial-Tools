@@ -80,7 +80,7 @@ function htmlReport(data, fallbackReport) {
       <div style="margin:0 24px 18px;padding:18px;background:#eaf4f0;border-left:5px solid #176b4f;">
         <h2 style="margin:0 0 8px;font-size:18px;">想确认大学基金是否准备足够？</h2>
         <p style="margin:0 0 14px;font-size:14px;">欢迎预约一次免费的大学费用规划咨询。我们可以一起看孩子年龄、预计学费、现有储蓄和每月需要准备的金额。</p>
-        <div style="font-weight:800;color:#176b4f;margin-bottom:12px;">将由 CFP® 专业人士为您分析这份报告。</div>
+        <div style="font-weight:800;color:#176b4f;margin-bottom:12px;">将由专业执照规划人士为您分析这份报告。</div>
       </div>
       <div style="margin:0 24px 18px;padding:18px;background:#f6f8f5;border:1px solid #d9e1dc;">
         <h2 style="margin:0 0 8px;font-size:18px;">下一步：填写大学助学金申请评估表</h2>
@@ -89,7 +89,7 @@ function htmlReport(data, fallbackReport) {
       </div>
       <div style="margin:0 24px 24px;padding:14px 16px;background:#fff8eb;border:1px solid #ecd9b6;font-size:13px;">
         <strong>免责声明：</strong>本报告仅用于教育和初步规划参考，不构成财务、投资、税务或法律建议。实际大学费用、投资回报和储蓄需求可能因学校、市场和个人情况而变化。
-        <div style="margin-top:8px;color:#176b4f;font-weight:700;">将由 CFP® 专业人士为您分析这份报告。</div><div style="margin-top:12px;"><strong>什么是 CFP®？</strong>CFP® 专业人士是获得 CERTIFIED FINANCIAL PLANNER® 认证的财务规划专业人士，需满足教育、考试、经验和道德标准等要求，为家庭提供退休、教育、税务、投资等综合财务规划。</div><div style="margin-top:8px;font-size:11px;color:#666;">Certified Financial Planner Board of Standards Center for Financial Planning, Inc. owns and licenses the certification marks CFP®, CERTIFIED FINANCIAL PLANNER®, and CFP® (with plaque design) in the United States to Certified Financial Planner Board of Standards, Inc., which authorizes individuals who successfully complete the organization's initial and ongoing certification requirements to use the certification marks.</div>
+        <div style="margin-top:8px;color:#176b4f;font-weight:700;">将由专业执照规划人士为您分析这份报告。</div>
       </div>
     </div>
   </div>`;
@@ -153,7 +153,7 @@ module.exports = async function handler(req, res) {
     cc: testMode ? undefined : [ADVISOR_EMAIL],
     subject: "您的大学费用规划报告",
     html: htmlReport(reportData, report),
-    text: `${report}\n\n将由 CFP® 专业人士为您分析这份报告。\n\n什么是 CFP®？CFP® 专业人士是获得 CERTIFIED FINANCIAL PLANNER® 认证的财务规划专业人士，需满足教育、考试、经验和道德标准等要求，为家庭提供退休、教育、税务、投资等综合财务规划。\n\nCertified Financial Planner Board of Standards Center for Financial Planning, Inc. owns and licenses the certification marks CFP®, CERTIFIED FINANCIAL PLANNER®, and CFP® (with plaque design) in the United States to Certified Financial Planner Board of Standards, Inc., which authorizes individuals who successfully complete the organization's initial and ongoing certification requirements to use the certification marks.`,
+    text: `${report}\n\n将由专业执照规划人士为您分析这份报告。`,
     attachments: [{ filename: "college-report-zh.pdf", content: reportPdf.toString("base64") }],
   });
 
