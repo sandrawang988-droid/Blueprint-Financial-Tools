@@ -367,15 +367,16 @@ function buildReportPdf(opts) {
     doc.y -= 14;
   }
 
-  // Advisor analysis line (no personal name / email / phone / branding)
-  doc.ensure(105);
-  const advisorLine = zh
-    ? "将由持有执照的 CFP® 专业规划师为您分析这份报告。"
-    : "A CFP® professional will help you analyze this report.";
-  doc.roundRect(MARGIN, doc.y, CONTENT_W, 40, 8, COLORS.light, COLORS.line);
-  doc.rect(MARGIN, doc.y, 5, 40, COLORS.green);
-  doc.text(advisorLine, MARGIN + 16, doc.y - 15, 11.5, { bold: true, color: COLORS.dark });
-  doc.y -= 56;
+  // Contact invitation block
+  doc.ensure(100);
+  const contactLines = zh
+    ? ["如需进一步的财务规划，请联系 Wu & Hu Professional Services 的 CFP® 专业规划师", "832-819-5527 — swang@wuhupro.com"]
+    : ["For further financial planning, please contact a CFP® professional at", "Wu & Hu Professional Services | 832-819-5527 | swang@wuhupro.com"];
+  doc.roundRect(MARGIN, doc.y, CONTENT_W, 54, 8, COLORS.light, COLORS.line);
+  doc.rect(MARGIN, doc.y, 5, 54, COLORS.green);
+  doc.text(contactLines[0], MARGIN + 16, doc.y - 13, 11, { bold: true, color: COLORS.dark });
+  doc.text(contactLines[1], MARGIN + 16, doc.y - 31, 11, { bold: true, color: COLORS.green });
+  doc.y -= 70;
 
 
   // Disclaimer
