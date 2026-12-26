@@ -173,7 +173,7 @@
       }
       function reportData(){
         var shortfall=$("bpSurplusCard").className.indexOf("is-short")>-1;
-        return {summary:$("bpSummary").textContent,shortfall:shortfall,conclusion:$("bpConclusion").textContent,inputs:inputData(),metrics:[{label:"Annual gap",value:$("bpGapAmount").textContent},{label:"Estimated lifetime gap",value:$("bpNeededPortfolio").textContent},{label:"Projected reliable income",value:$("bpReliableIncome").textContent},{label:"Estimated surplus or shortfall",value:$("bpSurplusShortfall").textContent}],snapshot:snapshotData()};
+        return {summary:$("bpSummary").textContent,shortfall:shortfall,conclusion:$("bpConclusion").textContent,inputs:inputData(),metrics:[{label:"Annual gap",value:$("bpGapAmount").textContent},{label:"Estimated lifetime gap",value:$("bpNeededPortfolio").textContent},{label:"Projected reliable income",value:$("bpReliableIncome").textContent},{label:"Estimated surplus or shortfall",value:$("bpSurplusShortfall").textContent}],snapshot:snapshotData(),heading:"Estimated result",bigValue:money((render._last||{}).additional||0),bigCaption:"Additional savings needed by retirement",sentence:$("bpConclusion").textContent,fields:[{label:"Years until retirement",value:String((render._last||{}).yearsToRetire||0)},{label:"Annual income gap",value:$("bpGapAmount").textContent},{label:"Future annual gap at retirement",value:$("bpGapAmount").textContent},{label:"Portfolio needed at retirement",value:$("bpNeededPortfolio").textContent},{label:"Projected value of current savings",value:money((render._last||{}).projectedSavings||0)},{label:"Additional savings needed",value:money((render._last||{}).additional||0)},{label:"Estimated monthly savings needed",value:money((render._last||{}).monthly||0)}]};
       }
       function reportText(){
         var data=reportData();
@@ -220,6 +220,9 @@
         var neededPortfolio=cumulativeGap;
         var diff=projectedSavings-cumulativeGap;
         var extraAnnualSavings=extraSavingsNeeded(Math.abs(Math.min(0,diff)),yearsToRetire,annualReturn);
+        var _add=Math.abs(Math.min(0,diff)), _mr=Math.pow(1+annualReturn,1/12)-1, _mn=yearsToRetire*12;
+        var extraMonthlySavings=_add<=0?0:(_mn<=0?_add:(_mr<=0?_add/_mn:_add*_mr/(Math.pow(1+_mr,_mn)-1)));
+        render._last={yearsToRetire:yearsToRetire,gap:gap,neededPortfolio:neededPortfolio,projectedSavings:projectedSavings,additional:_add,monthly:extraMonthlySavings,annual:extraAnnualSavings,retirementYears:retirementYears};
 
         $("bpGapAmount").textContent=money(gap);
         $("bpNeededPortfolio").textContent=money(neededPortfolio);
@@ -247,7 +250,7 @@
           $("bpStatus").textContent="Your projected savings appear sufficient to cover the estimated cumulative income gap through age "+lifeExpectancy+". A full plan should still test investment returns, taxes, healthcare costs, and changing expenses.";
         }else{
           $("bpConclusion").className="bp-conclusion is-short";
-          $("bpConclusion").textContent="You may not be able to retire with peace of mind yet. You need an additional "+money(Math.abs(diff))+" by retirement, which means saving about "+money(extraAnnualSavings)+" more every year before retirement.";
+          $("bpConclusion").textContent="You may not be able to retire with peace of mind yet. You need an additional "+money(Math.abs(diff))+" by retirement, which means saving about "+money(extraAnnualSavings)+" more every year (about "+money(extraMonthlySavings)+" per month) before retirement.";
           $("bpStatus").textContent="";
         }
       }

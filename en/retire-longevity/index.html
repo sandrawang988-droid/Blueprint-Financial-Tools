@@ -110,7 +110,7 @@
         <div class="bp-table-wrap">
           <table class="bp-table" aria-label="Year by year retirement projection">
             <thead>
-              <tr><th>Age</th><th>Expense</th><th>Social Security</th><th>Net Withdrawal</th><th>Savings Balance</th></tr>
+              <tr><th>Age</th><th>Annual spending</th><th>Income</th><th>Withdrawal</th><th>Investment growth</th><th>Savings balance</th></tr>
             </thead>
             <tbody id="bpProjectionRows"></tbody>
           </table>
@@ -158,12 +158,12 @@
         });
       }
       function projectionData(){
-        return [].slice.call(document.querySelectorAll("#bpProjectionRows tr")).slice(0,40).map(function(row){
-          return {age:row.children[0].textContent.trim(),expense:row.children[1].textContent.trim(),socialSecurity:row.children[2].textContent.trim(),netWithdrawal:row.children[3].textContent.trim(),balance:row.children[4].textContent.trim()};
+        return [].slice.call(document.querySelectorAll("#bpProjectionRows tr")).map(function(row){
+          return {age:row.children[0].textContent.trim(),expense:row.children[1].textContent.trim(),socialSecurity:row.children[2].textContent.trim(),netWithdrawal:row.children[3].textContent.trim(),balance:row.children[5]?row.children[5].textContent.trim():row.children[4].textContent.trim(),growth:row.children[5]?row.children[4].textContent.trim():""};
         });
       }
       function reportData(){
-        return {summary:$("bpSummary").textContent,status:$("bpStatus").textContent,inputs:inputData(),metrics:[{label:"Estimated depletion age",value:$("bpDepletionAge").textContent},{label:"Estimated years available",value:$("bpSustainYears").textContent},{label:"Estimated balance at retirement",value:$("bpRetirementBalance").textContent},{label:"First-year net withdrawal",value:$("bpFirstWithdrawal").textContent}],projection:projectionData()};
+        return {summary:$("bpSummary").textContent,status:$("bpStatus").textContent,inputs:inputData(),metrics:[{label:"Estimated depletion age",value:$("bpDepletionAge").textContent},{label:"Estimated years available",value:$("bpSustainYears").textContent},{label:"Estimated balance at retirement",value:$("bpRetirementBalance").textContent},{label:"First-year net withdrawal",value:$("bpFirstWithdrawal").textContent}],projection:projectionData(),heading:"Estimated result",bigValue:(render._last&&render._last.depletedAge)?("Age "+render._last.depletedAge):"Age 120+",bigCaption:"Savings may last until",sentence:$("bpStatus").textContent,fields:[{label:"Years until retirement",value:String(Math.max(0,(render._last?render._last.retirementAge:0)-(render._last?render._last.currentAge:0)))},{label:"Estimated savings at retirement",value:$("bpRetirementBalance").textContent},{label:"Annual spending gap at retirement",value:$("bpFirstWithdrawal").textContent},{label:"Estimated years savings may last",value:$("bpSustainYears").textContent},{label:"Estimated depletion age",value:$("bpDepletionAge").textContent}],chart:{type:"line",title:"Asset trend after retirement",points:(render._last?render._last.rows:[]).map(function(r){return{x:r.age,y:r.balance}}),yTop:money(Math.max.apply(null,[1].concat((render._last?render._last.rows:[]).map(function(r){return r.balance})))),xStart:"Age "+(render._last?render._last.retirementAge:""),xEnd:"Age "+(render._last&&render._last.rows.length?render._last.rows[render._last.rows.length-1].age:"")}}};
       }
       function reportText(){
         var data=reportData();
@@ -208,7 +208,7 @@
           balance=balance*(1+postReturn);
           var withdrawal=Math.max(0,currentSpending-currentSocialSecurity);
           balance=balance-withdrawal;
-          rows.push({age:age,balance:Math.max(0,balance),spending:currentSpending,socialSecurity:currentSocialSecurity,withdrawal:withdrawal});
+          rows.push({age:age,balance:Math.max(0,balance),spending:currentSpending,socialSecurity:currentSocialSecurity,withdrawal:withdrawal,growth:balance+withdrawal-(rows.length?rows[rows.length-1].balance:retirementBalance)});
 
           if(balance<=0){
             depletedAge=age;
@@ -220,7 +220,7 @@
           currentSocialSecurity=currentSocialSecurity*(1+INFLATION);
         }
 
-        var sustainYears=depletedAge?Math.max(0,depletedAge-retirementAge):Math.max(0,95-retirementAge);
+        var sustainYears=depletedAge?Math.max(0,depletedAge-retirementAge):Math.max(0,MAX_AGE-retirementAge);
         return {currentAge:currentAge,retirementAge:retirementAge,retirementBalance:retirementBalance,firstWithdrawal:firstWithdrawal,depletedAge:depletedAge,lastPositiveAge:lastPositiveAge,sustainYears:sustainYears,rows:rows};
       }
 
@@ -260,17 +260,17 @@
         $("bpFirstWithdrawal").textContent=money(result.firstWithdrawal);
         $("bpSummary").textContent="Retire at age "+result.retirementAge;
 
-        if(result.depletedAge&&result.depletedAge<=95){
+        if(result.depletedAge){
           $("bpDepletionAge").textContent=result.depletedAge;
           $("bpSustainYears").textContent=result.sustainYears+" years";
           $("bpStatus").textContent="Based on the current assumptions, your retirement savings are estimated to last until age "+result.depletedAge+".";
         }else{
-          $("bpDepletionAge").textContent="95+";
-          $("bpSustainYears").textContent=Math.max(0,95-result.retirementAge)+"+ years";
-          $("bpStatus").textContent="Congratulations. Based on the current assumptions, your retirement savings have a strong chance of supporting lifelong retirement income.";
+          $("bpDepletionAge").textContent="120+";
+          $("bpSustainYears").textContent=result.sustainYears+"+ years";
+          $("bpStatus").textContent="Based on the current assumptions, your retirement savings are estimated to last beyond age 120.";
         }
 
-        drawChart(result.rows,result.retirementAge);
+        render._last=result;drawChart(result.rows,result.retirementAge);
         renderProjectionTable(result.rows);
       }
 

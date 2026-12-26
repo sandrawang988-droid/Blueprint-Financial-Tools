@@ -110,7 +110,7 @@
         <div class="bp-table-wrap">
           <table class="bp-table" aria-label="逐年退休投影">
             <thead>
-              <tr><th>年龄</th><th>年度支出</th><th>社保收入</th><th>净提领</th><th>储蓄余额</th></tr>
+              <tr><th>年龄</th><th>每年支出</th><th>收入</th><th>提款</th><th>投资增长</th><th>储蓄余额</th></tr>
             </thead>
             <tbody id="bpProjectionRows"></tbody>
           </table>
@@ -158,12 +158,12 @@
         });
       }
       function projectionData(){
-        return [].slice.call(document.querySelectorAll("#bpProjectionRows tr")).slice(0,40).map(function(row){
-          return {age:row.children[0].textContent.trim(),expense:row.children[1].textContent.trim(),socialSecurity:row.children[2].textContent.trim(),netWithdrawal:row.children[3].textContent.trim(),balance:row.children[4].textContent.trim()};
+        return [].slice.call(document.querySelectorAll("#bpProjectionRows tr")).map(function(row){
+          return {age:row.children[0].textContent.trim(),expense:row.children[1].textContent.trim(),socialSecurity:row.children[2].textContent.trim(),netWithdrawal:row.children[3].textContent.trim(),balance:row.children[5]?row.children[5].textContent.trim():row.children[4].textContent.trim(),growth:row.children[5]?row.children[4].textContent.trim():""};
         });
       }
       function reportData(){
-        return {summary:$("bpSummary").textContent,status:$("bpStatus").textContent,inputs:inputData(),metrics:[{label:"退休资金预计耗尽年龄",value:$("bpDepletionAge").textContent},{label:"预计可用年数",value:$("bpSustainYears").textContent},{label:"退休时预计资产",value:$("bpRetirementBalance").textContent},{label:"退休第一年净提款",value:$("bpFirstWithdrawal").textContent}],projection:projectionData()};
+        return {summary:$("bpSummary").textContent,status:$("bpStatus").textContent,inputs:inputData(),metrics:[{label:"退休资金预计耗尽年龄",value:$("bpDepletionAge").textContent},{label:"预计可用年数",value:$("bpSustainYears").textContent},{label:"退休时预计资产",value:$("bpRetirementBalance").textContent},{label:"退休第一年净提款",value:$("bpFirstWithdrawal").textContent}],projection:projectionData(),heading:"估算结果",bigValue:(render._last&&render._last.depletedAge)?(render._last.depletedAge+" 岁"):"120+ 岁",bigCaption:"储蓄可能持续到",sentence:$("bpStatus").textContent,fields:[{label:"距离退休年数",value:String(Math.max(0,(render._last?render._last.retirementAge:0)-(render._last?render._last.currentAge:0)))},{label:"退休时预计储蓄",value:$("bpRetirementBalance").textContent},{label:"退休时每年支出缺口",value:$("bpFirstWithdrawal").textContent},{label:"储蓄预计可持续年数",value:$("bpSustainYears").textContent},{label:"预计耗尽年龄",value:$("bpDepletionAge").textContent}],chart:{type:"line",title:"退休后资产趋势",points:(render._last?render._last.rows:[]).map(function(r){return{x:r.age,y:r.balance}}),yTop:money(Math.max.apply(null,[1].concat((render._last?render._last.rows:[]).map(function(r){return r.balance})))),xStart:(render._last?render._last.retirementAge:"")+" 岁",xEnd:(render._last&&render._last.rows.length?render._last.rows[render._last.rows.length-1].age:"")+" 岁"}};
       }
       function reportText(){
         var data=reportData();
@@ -208,7 +208,7 @@
           balance=balance*(1+postReturn);
           var withdrawal=Math.max(0,currentSpending-currentSocialSecurity);
           balance=balance-withdrawal;
-          rows.push({age:age,balance:Math.max(0,balance),spending:currentSpending,socialSecurity:currentSocialSecurity,withdrawal:withdrawal});
+          rows.push({age:age,balance:Math.max(0,balance),spending:currentSpending,socialSecurity:currentSocialSecurity,withdrawal:withdrawal,growth:balance+withdrawal-(rows.length?rows[rows.length-1].balance:retirementBalance)});
 
           if(balance<=0){
             depletedAge=age;
@@ -220,7 +220,7 @@
           currentSocialSecurity=currentSocialSecurity*(1+INFLATION);
         }
 
-        var sustainYears=depletedAge?Math.max(0,depletedAge-retirementAge):Math.max(0,95-retirementAge);
+        var sustainYears=depletedAge?Math.max(0,depletedAge-retirementAge):Math.max(0,MAX_AGE-retirementAge);
         return {currentAge:currentAge,retirementAge:retirementAge,retirementBalance:retirementBalance,firstWithdrawal:firstWithdrawal,depletedAge:depletedAge,lastPositiveAge:lastPositiveAge,sustainYears:sustainYears,rows:rows};
       }
 
@@ -250,7 +250,7 @@
 
       function renderProjectionTable(rows){
         $("bpProjectionRows").innerHTML=rows.map(function(row){
-          return "<tr><td>"+row.age+" 岁</td><td>"+money(row.spending)+"</td><td>"+money(row.socialSecurity)+"</td><td>"+money(row.withdrawal)+"</td><td>"+money(row.balance)+"</td></tr>";
+          return "<tr><td>"+row.age+" 岁</td><td>"+money(row.spending)+"</td><td>"+money(row.socialSecurity)+"</td><td>"+money(row.withdrawal)+"</td><td>"+money(row.growth||0)+"</td><td>"+money(row.balance)+"</td></tr>";
         }).join("");
       }
 
@@ -260,17 +260,17 @@
         $("bpFirstWithdrawal").textContent=money(result.firstWithdrawal);
         $("bpSummary").textContent=result.retirementAge+" 岁退休";
 
-        if(result.depletedAge&&result.depletedAge<=95){
+        if(result.depletedAge){
           $("bpDepletionAge").textContent=result.depletedAge+" 岁";
           $("bpSustainYears").textContent=result.sustainYears+" 年";
           $("bpStatus").textContent="按照当前假设，您的退休资金预计可使用至"+result.depletedAge+"岁。";
         }else{
-          $("bpDepletionAge").textContent="95+ 岁";
-          $("bpSustainYears").textContent=Math.max(0,95-result.retirementAge)+"+ 年";
-          $("bpStatus").textContent="恭喜，按照当前假设，您的退休资金有较大概率支撑终身退休生活。";
+          $("bpDepletionAge").textContent="120+ 岁";
+          $("bpSustainYears").textContent=result.sustainYears+"+ 年";
+          $("bpStatus").textContent="按照当前假设，您的退休资金预计可使用至 120 岁以后。";
         }
 
-        drawChart(result.rows,result.retirementAge);
+        render._last=result;drawChart(result.rows,result.retirementAge);
         renderProjectionTable(result.rows);
       }
 
